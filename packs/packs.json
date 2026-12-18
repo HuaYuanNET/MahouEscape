@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "chunkSize": 24000000,
+  "packs": {
+    "optimized": {
+      "file": "optimized.pck",
+      "size": 116310092,
+      "sha256": "eb10d3085dc39de37c8f4465c6d66136b153d032c394f9b99348aead0fa19759",
+      "parts": [
+        {
+          "file": "packs/optimized/optimized.pck.part001",
+          "size": 24000000,
+          "sha256": "4ad0c2a0d89c20ddcc07f9fa7d434863a61f046315e428955544822918e35338"
+        },
+        {
+          "file": "packs/optimized/optimized.pck.part002",
+          "size": 24000000,
+          "sha256": "cffe51e56ba46016a628b5d78c12b1e80890b1a0ea3d1397001ee898f073f9ad"
+        },
+        {
+          "file": "packs/optimized/optimized.pck.part003",
+          "size": 24000000,
+          "sha256": "283a7cec8b6156e0f06de018acc208e01cdd6a7bb4950a6560da16e79784a796"
+        },
+        {
+          "file": "packs/optimized/optimized.pck.part004",
+          "size": 24000000,
+          "sha256": "910d19b0d9e53c6d68e361b595fb689fcb6e5c32a6766e7641ce043225788e9f"
+        },
+        {
+          "file": "packs/optimized/optimized.pck.part005",
+          "size": 20310092,
+          "sha256": "a620a90af53ead55c1d3e476860b31e644a240a105265be65cf20f67e80f92a3"
+        }
+      ]
+    },
+    "original": {
+      "file": "original.pck",
+      "size": 337568588,
+      "sha256": "3684059e6be3abce48d4ddbaa98778d4bf69c8d2509c71d0bb570567599ff532",
+      "parts": [
+        {
+          "file": "packs/original/original.pck.part001",
+          "size": 24000000,
+          "sha256": "8243c6dc8157a24cbf946282c97f5b5f5fb918623ed541cd69d07f6abfb7d1b3"
+        },
+        {
+          "file": "packs/original/original.pck.part002",
+          "size": 24000000,
+          "sha256": "dd5158877de07777a8d610be31311a635b63db88874f89bc6688179b7e3862ac"
+        },
+        {
+          "file": "packs/original/original.pck.part003",
+          "size": 24000000,
+          "sha256": "ca8c6cb9774b7bdc45597d95b6fbb59d2c12a558185a2833fb56fa3e4d2a7bfc"
+        },
+        {
+          "file": "packs/original/original.pck.part004",
+          "size": 24000000,
+          "sha256": "42bfc1d1f35f64240a37ffd40f521e57d6c71862dcdf2b45d80d9e8ebd3c758d"
+        },
+        {
+          "file": "packs/original/original.pck.part005",
+          "size": 24000000,
+          "sha256": "866d8501f8685a995c145e9c06359262c088520feccb8de6f225a77365ddc8c2"
+        },
+        {
+          "file": "packs/original/original.pck.part006",
+          "size": 24000000,
+          "sha256": "9a8fa127546f924b2eb039a46ceb06b0395d0cdc965b8e3eade630fa27604ac2"
+        },
+        {
+          "file": "packs/original/original.pck.part007",
+          "size": 24000000,
+          "sha256": "b4dc05a0b42825ad911097607d927b4e27a9a5d51f964ab61196211296728e3c"
+        },
+        {
+          "file": "packs/original/original.pck.part008",
+          "size": 24000000,
+          "sha256": "ad071ebfb41b96aa80316eeadc5193affbe3b97218313e9d70ed2c5a63eb744a"
+        },
+        {
+          "file": "packs/original/original.pck.part009",
+          "size": 24000000,
+          "sha256": "1c3305481a63af28b81350f18f32d6d3b151d1af41008dc6276f98fbdf84a30e"
+        },
+        {
+          "file": "packs/original/original.pck.part010",
+          "size": 24000000,
+          "sha256": "74efd7294b8ec2d3a825fc340508a11e6f1b4eb3307a943f228b1d4ac7c8f6c6"
+        },
+        {
+          "file": "packs/original/original.pck.part011",
+          "size": 24000000,
+          "sha256": "7dfb3c877d03256cd7c7e12126bb50d679a6dd28b24b9e2a825beb35736107f4"
+        },
+        {
+          "file": "packs/original/original.pck.part012",
+          "size": 24000000,
+          "sha256": "5b287c1bd2d6e07d10ea1709af8f1232ba9d9278ec001ca33d4b633ec7b1559e"
+        },
+        {
+          "file": "packs/original/original.pck.part013",
+          "size": 24000000,
+          "sha256": "e5899a9b8b0db10f7615ac92fe6b821ab611284d4429caba4d59169e2af97d38"
+        },
+        {
+          "file": "packs/original/original.pck.part014",
+          "size": 24000000,
+          "sha256": "8321d3f1739b12e26caf1c2fe4368ad6a53771189cb22cea2e69862f0b36a467"
+        },
+        {
+          "file": "packs/original/original.pck.part015",
+          "size": 1568588,
+          "sha256": "5da42b4376d1911da526f4aab8764350e798e504dd898c7c0a80f6c23d7f3839"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "魔法少女又白给了 · 逃出地下工厂",
+  "short_name": "MahouEscape",
+  "description": "MahouEscape 0.02fix2 浏览器版",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0b1020",
+  "theme_color": "#0b1020",
+  "icons": [
+    {
+      "src": "assets/index.icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/index.apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
