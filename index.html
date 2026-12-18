@@ -242,6 +242,7 @@
       <div id="pack-message"></div>
       <div class="settings-actions">
         <button id="export-saves" class="subtle" type="button">导出存档</button>
+        <button id="import-saves" class="subtle" type="button">导入存档</button>
         <button id="open-cheat-settings" class="subtle" type="button" hidden>作弊设置</button>
         <span class="spacer"></span>
         <button id="settings-close" type="button">关闭</button>
@@ -270,6 +271,7 @@
 
   <input id="pack-file-input" type="file" accept=".pck,application/octet-stream" hidden>
   <input id="engine-file-input" type="file" hidden>
+  <input id="save-file-input" type="file" accept=".zip,application/zip" hidden>
 
   <script src="engine/index.js"></script>
   <script>
@@ -295,6 +297,8 @@
     const settingsLead = document.getElementById('settings-lead');
     const settingsClose = document.getElementById('settings-close');
     const exportSavesButton = document.getElementById('export-saves');
+    const importSavesButton = document.getElementById('import-saves');
+    const saveFileInput = document.getElementById('save-file-input');
     const openCheatSettingsButton = document.getElementById('open-cheat-settings');
     const packMessage = document.getElementById('pack-message');
     const engineCacheStatus = document.getElementById('status-engine');
@@ -554,6 +558,8 @@
       importedRemove.hidden = !imported;
       importedRemove.disabled = packBusy;
       await refreshEngineCacheStatus();
+      exportSavesButton.disabled = packBusy;
+      importSavesButton.disabled = packBusy;
     }
 
     async function refreshEngineCacheStatus() {
@@ -926,6 +932,142 @@
       return files;
     }
 
+    async function inflateZipRaw(bytes) {
+      if (typeof DecompressionStream === 'undefined') {
+        throw new Error('当前浏览器不支持 ZIP 解压');
+      }
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      return new Uint8Array(await new Response(stream).arrayBuffer());
+    }
+
+    async function readSaveZip(buffer) {
+      const bytes = new Uint8Array(buffer);
+      const view = new DataView(buffer);
+      let eocd = -1;
+      const stop = Math.max(0, bytes.length - 65557);
+      for (let i = bytes.length - 22; i >= stop; i -= 1) {
+        if (view.getUint32(i, true) === 0x06054b50) {
+          eocd = i;
+          break;
+        }
+      }
+      if (eocd < 0) throw new Error('不是有效的 ZIP 文件');
+      const totalEntries = view.getUint16(eocd + 10, true);
+      let pos = view.getUint32(eocd + 16, true);
+      const entries = [];
+      for (let i = 0; i < totalEntries; i += 1) {
+        if (pos + 46 > bytes.length || view.getUint32(pos, true) !== 0x02014b50) {
+          throw new Error('ZIP 目录损坏');
+        }
+        const flags = view.getUint16(pos + 8, true);
+        const method = view.getUint16(pos + 10, true);
+        const crc = view.getUint32(pos + 16, true);
+        const compressedSize = view.getUint32(pos + 20, true);
+        const uncompressedSize = view.getUint32(pos + 24, true);
+        const nameLength = view.getUint16(pos + 28, true);
+        const extraLength = view.getUint16(pos + 30, true);
+        const commentLength = view.getUint16(pos + 32, true);
+        const localOffset = view.getUint32(pos + 42, true);
+        const name = new TextDecoder().decode(bytes.subarray(pos + 46, pos + 46 + nameLength));
+        pos += 46 + nameLength + extraLength + commentLength;
+        if (name.endsWith('/')) continue;
+        if (flags & 1) throw new Error('不支持加密 ZIP 文件');
+        if (localOffset + 30 > bytes.length || view.getUint32(localOffset, true) !== 0x04034b50) {
+          throw new Error('ZIP 文件头损坏');
+        }
+        const localNameLength = view.getUint16(localOffset + 26, true);
+        const localExtraLength = view.getUint16(localOffset + 28, true);
+        const dataStart = localOffset + 30 + localNameLength + localExtraLength;
+        if (dataStart + compressedSize > bytes.length) throw new Error('ZIP 文件内容不完整');
+        const compressed = bytes.subarray(dataStart, dataStart + compressedSize);
+        let data;
+        if (method === 0) {
+          data = compressed;
+        } else if (method === 8) {
+          data = await inflateZipRaw(compressed);
+        } else {
+          throw new Error('不支持的 ZIP 压缩方式');
+        }
+        if (data.length !== uncompressedSize || crc32(data) !== crc) {
+          throw new Error('ZIP 文件校验失败');
+        }
+        entries.push({ name, bytes: data });
+      }
+      return entries;
+    }
+
+    async function handleSaveImport(file) {
+      if (packBusy || !file) return;
+      packBusy = true;
+      refreshPackModal();
+      setPackMessage('正在导入存档…');
+      try {
+        if (!window.mahoEngine) throw new Error('请先启动游戏，再导入存档');
+        const entries = await readSaveZip(await file.arrayBuffer());
+        const manifestEntry = entries.find((entry) => entry.name.split('/').pop() === 'manifest.json');
+        if (manifestEntry) {
+          try {
+            const manifest = JSON.parse(new TextDecoder().decode(manifestEntry.bytes));
+            if (manifest && manifest.game && manifest.game !== 'MahouEscape') {
+              throw new Error('不是 MahouEscape 存档备份');
+            }
+          } catch (err) {
+            if (String(err.message).includes('MahouEscape')) throw err;
+          }
+        }
+        const saves = entries.filter((entry) => entry.name.split('/').pop().startsWith('g2_'));
+        if (!saves.length) throw new Error('ZIP 中没有找到存档文件');
+        const db = await new Promise((resolve, reject) => {
+          const request = indexedDB.open('/userfs');
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        });
+        if (!db.objectStoreNames.contains('FILE_DATA')) {
+          db.close();
+          throw new Error('当前浏览器没有游戏存档目录，请先进入游戏');
+        }
+        const keys = await new Promise((resolve, reject) => {
+          const request = db.transaction('FILE_DATA', 'readonly').objectStore('FILE_DATA').getAllKeys();
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        });
+        const names = keys.map((key) => String(key));
+        const displayKey = names.find((key) => key.endsWith('/display.cfg'));
+        let baseDir = displayKey ? displayKey.slice(0, -'/display.cfg'.length) : '';
+        if (!baseDir) {
+          baseDir = names.find((key) => /^\/userfs\/godot\/app_userdata\/[^/]+$/.test(key)) || '';
+        }
+        if (!baseDir) {
+          baseDir = '/userfs/godot/app_userdata/魔法少女又白给了 · 机械生产基地';
+        }
+        const directories = ['/userfs/godot', '/userfs/godot/app_userdata', baseDir];
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction('FILE_DATA', 'readwrite');
+          const store = tx.objectStore('FILE_DATA');
+          for (const path of directories) {
+            if (!names.includes(path)) {
+              store.put({ timestamp: new Date(), mode: 16893 }, path);
+            }
+          }
+          for (const entry of saves) {
+            const name = entry.name.split('/').pop();
+            if (!name.startsWith('g2_')) continue;
+            store.put({ timestamp: new Date(), mode: 33206, contents: entry.bytes }, baseDir + '/' + name);
+          }
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+          tx.onabort = () => reject(tx.error || new Error('写入存档失败'));
+        });
+        db.close();
+        setPackMessage(`已导入 ${saves.length} 个存档文件，正在重新加载…`, true);
+        setTimeout(() => location.reload(), 400);
+      } catch (err) {
+        packBusy = false;
+        setPackMessage('导入存档失败：' + err.message);
+        await refreshPackModal();
+      }
+    }
+
     function downloadBlob(blob, filename, revokeDelay = 15000) {
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -1015,6 +1157,12 @@
       handleEngineImport(file);
     });
     exportSavesButton.addEventListener('click', exportSaves);
+    importSavesButton.addEventListener('click', () => saveFileInput.click());
+    saveFileInput.addEventListener('change', () => {
+      const file = saveFileInput.files && saveFileInput.files[0];
+      saveFileInput.value = '';
+      handleSaveImport(file);
+    });
     fileInput.addEventListener('change', () => {
       const file = fileInput.files && fileInput.files[0];
       fileInput.value = '';
