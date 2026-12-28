@@ -13,6 +13,7 @@
   <link rel="apple-touch-icon" href="assets/index.apple-touch-icon.png">
   <link rel="manifest" href="manifest.json">
   <style>
+    :root { --ui-font: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", "WenQuanYi Micro Hei", "Segoe UI", system-ui, sans-serif; }
     html, body, #canvas { margin: 0; padding: 0; border: 0; }
     body { color: white; background-color: #0b1020; overflow: hidden; touch-action: none; }
     #canvas { display: block; }
@@ -33,62 +34,63 @@
     #status-kicker { color: #e5bc77; letter-spacing: .24em; font-size: 12px; margin-bottom: 12px; }
     #status-title { font-size: 22px; margin-bottom: 20px; color: #f2f0ff; }
     #status-progress { position: relative; display: none; width: 100%; height: 8px; accent-color: #e5bc77; }
-    #status-meta { min-height: 22px; margin-top: 12px; color: #aab2d5; font: 13px/1.5 system-ui, "Microsoft YaHei", sans-serif; }
+    #status-meta { min-height: 22px; margin-top: 12px; color: #aab2d5; font: 13px/1.5 var(--ui-font); }
     #status-notice {
       display: none; margin: 18px 0 0; padding: 14px 16px; border: 1px solid #9b3943;
-      border-radius: 10px; background: #5b3943; color: #f4e9eb; font: 14px/1.6 system-ui, "Microsoft YaHei", sans-serif;
+      border-radius: 10px; background: #5b3943; color: #f4e9eb; font: 14px/1.6 var(--ui-font);
       text-align: left; white-space: pre-wrap;
     }
 
     .hidden, [hidden] { display: none !important; }
-    #settings-modal, #ios-guide {
+    #settings-modal, #saves-modal, #ios-guide {
       position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
       padding: 24px; box-sizing: border-box; background: #070b18d9; backdrop-filter: blur(10px);
-      font-family: "Microsoft YaHei", system-ui, sans-serif;
+      font-family: var(--ui-font);
     }
     #settings-modal { z-index: 100; }
+    #saves-modal { z-index: 150; }
     #ios-guide { z-index: 200; background: #050914e8; }
-    #settings-panel, .ios-panel {
-      width: min(760px, 95vw); max-height: 94vh; max-height: 94dvh; box-sizing: border-box;
-      padding: 28px; border: 1px solid #4d5888; border-radius: 18px;
+    #settings-panel, #saves-panel, .ios-panel {
+      width: min(560px, 94vw); max-height: 90vh; max-height: 90dvh; box-sizing: border-box;
+      padding: 16px; border: 1px solid #4d5888; border-radius: 14px;
       background: linear-gradient(145deg, #1a2241, #11172d); color: #eef0ff;
       box-shadow: 0 24px 80px #000a; display: flex; flex-direction: column; min-height: 0;
       overflow: hidden; touch-action: pan-y;
     }
     .ios-panel { overflow-y: auto; }
     .settings-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-    #settings-panel h2, .ios-panel h2 { margin: 4px 0 8px; font-size: 28px; }
+    #settings-panel h2, #saves-panel h2, .ios-panel h2 { margin: 2px 0 6px; font-size: 21px; }
     .github-link {
-      display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; margin-top: 4px;
-      padding: 7px 10px; border: 1px solid #404a76; border-radius: 9px; color: #cbd5ff;
-      background: #131b36; font-size: 12px; line-height: 1; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; margin-top: 2px;
+      padding: 5px 8px; border: 1px solid #404a76; border-radius: 8px; color: #cbd5ff;
+      background: #131b36; font-size: 11.5px; line-height: 1; text-decoration: none;
     }
     .github-link:hover { color: #ffe0a8; border-color: #e5bc77; background: #202949; }
-    .github-link svg { width: 18px; height: 18px; fill: currentColor; }
+    .github-link svg { width: 15px; height: 15px; fill: currentColor; }
     .eyebrow { color: #e5bc77; font-size: 12px; letter-spacing: .22em; }
-    .lead { color: #aab2d5; line-height: 1.65; margin: 0 0 20px; flex-shrink: 0; }
+    .lead { color: #aab2d5; line-height: 1.5; margin: 0 0 10px; font-size: 12.5px; flex-shrink: 0; }
     #pack-list {
-      display: grid; gap: 12px; margin: 0 0 14px; flex: 1 1 auto; min-height: 0;
+      display: grid; gap: 8px; margin: 0 0 10px; flex: 1 1 auto; min-height: 0;
       overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
       touch-action: pan-y; padding-right: 4px;
     }
     .pack-card {
-      padding: 18px 20px; border: 1px solid #404a76; border-radius: 14px; background: #121a34;
+      padding: 10px 12px; border: 1px solid #404a76; border-radius: 11px; background: #121a34;
     }
     .pack-card.current { border-color: #e5bc77; background: #20294a; box-shadow: 0 0 0 1px #e5bc7755 inset; }
     .pack-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 7px; }
-    .pack-name { font-size: 18px; font-weight: 700; }
+    .pack-name { font-size: 15px; font-weight: 700; }
     .pack-badge { margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: #2b355c; color: #ffe0a8; font-size: 12px; font-weight: 400; }
     .pack-size { color: #9de5db; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .pack-desc { color: #b7bedc; font-size: 13px; line-height: 1.6; }
-    .pack-status { margin-top: 8px; color: #8f9ac2; font-size: 13px; }
+    .pack-desc { color: #b7bedc; font-size: 12px; line-height: 1.45; }
+    .pack-status { margin-top: 4px; color: #8f9ac2; font-size: 12px; }
     .pack-status.cached { color: #83d4bc; }
     .pack-status.current { color: #ffe0a8; }
-    .pack-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+    .pack-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
     .pack-actions button, .pack-actions a {
       display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
-      min-height: 38px; padding: 8px 14px; border: 1px solid #58638f; border-radius: 9px;
-      color: #eef0ff; background: #202949; font: 14px/1.2 "Microsoft YaHei", system-ui, sans-serif;
+      min-height: 32px; padding: 6px 10px; border: 1px solid #58638f; border-radius: 8px;
+      color: #eef0ff; background: #202949; font: 12.5px/1.2 var(--ui-font);
       text-decoration: none; cursor: pointer; transition: background .15s, border-color .15s, opacity .15s;
     }
     .pack-actions button:hover, .pack-actions a:hover { background: #2d3865; border-color: #8c7de0; }
@@ -100,7 +102,29 @@
     #pack-progress-box { margin: 6px 0 12px; }
     #pack-progress { width: 100%; height: 8px; accent-color: #e5bc77; }
     #pack-progress-text { margin-top: 7px; color: #aab2d5; font-size: 13px; }
-    #pack-message { min-height: 22px; margin: 6px 0 14px; color: #ffc4cc; font-size: 13px; line-height: 1.5; }
+    #pack-message { min-height: 16px; margin: 4px 0 8px; color: #ffc4cc; font-size: 12px; line-height: 1.45; }
+    #pack-update-bar {
+      position: fixed; left: 50%; top: 54px; transform: translateX(-50%); z-index: 95;
+      display: flex; align-items: center; gap: 10px; padding: 8px 12px;
+      border: 1px solid #e5bc77; border-radius: 12px; background: #1b2444f4; color: #eef0ff;
+      font: 13px/1.3 var(--ui-font); box-shadow: 0 10px 30px #0008; max-width: 92vw;
+    }
+    .settings-heading .lang-pick { margin-left: auto; }
+    #saves-list { display: grid; gap: 8px; margin: 0 0 10px; flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-right: 4px; }
+    #saves-message { min-height: 16px; margin: 4px 0 0; color: #ffc4cc; font-size: 12px; line-height: 1.45; }
+    #saves-message.ok { color: #83d4bc; }
+    .pack-source-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+    .pack-source-label { color: #9aa4cc; font-size: 12px; }
+    .pack-hint { color: #8f9ac2; font-size: 11.5px; line-height: 1.4; margin-top: 4px; }
+    .lang-pick select, .pack-source-row select {
+      min-height: 30px; padding: 4px 6px; border: 1px solid #404a76; border-radius: 8px;
+      background: #131b36; color: #cbd5ff; font-size: 12px; font-family: inherit; cursor: pointer;
+    }
+    #pack-update-text { white-space: nowrap; }
+    #pack-update-bar button { white-space: nowrap; flex: 0 0 auto; min-height: 28px; padding: 4px 10px; font-size: 12px; border-radius: 8px;
+      border: 1px solid #4e5888; background: #202949; color: #eef0ff; cursor: pointer; }
+    #pack-update-now { background: #e5bc77 !important; border-color: #e5bc77 !important; color: #1a1430 !important; font-weight: 700; }
+    .pack-status.update { color: #ffd27d; }
     #pack-message.ok { color: #83d4bc; }
     .settings-actions {
       display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap;
@@ -108,15 +132,42 @@
     }
     .settings-actions .spacer { flex: 1 1 auto; }
     .settings-actions button, .ios-panel button {
-      min-width: 110px; min-height: 44px; padding: 11px 18px; border: 1px solid #4e5888; border-radius: 10px;
-      color: #eef0ff; background: #1b2444; font: 15px/1 "Microsoft YaHei", system-ui, sans-serif;
+      min-width: 86px; min-height: 34px; padding: 7px 12px; border: 1px solid #4e5888; border-radius: 9px;
+      color: #eef0ff; background: #1b2444; font: 13px/1 var(--ui-font);
       cursor: pointer; transition: background .15s, border-color .15s;
     }
     .settings-actions button:hover, .ios-panel button:hover { background: #2a355f; border-color: #8c7de0; }
     .settings-actions button.subtle { color: #cfd7ff; background: #141c38; }
     #open-cheat-settings { border-color: #7462b5; background: #252151; }
     #open-cheat-settings:hover { border-color: #e5bc77; background: #332b65; }
-    .settings-foot { margin-top: 16px; color: #7f89ae; font-size: 12px; line-height: 1.6; }
+    #shell-fab {
+      position: fixed; top: 4px; right: 4px; z-index: 90;
+      width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid #4e5888; border-radius: 50%;
+      background: #1b2444e6; color: #eef0ff;
+      cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+      box-shadow: 0 4px 14px #0007; opacity: var(--fab-opacity, .88);
+      transition: opacity .15s, background .15s, border-color .15s;
+    }
+    #shell-fab svg { width: 19px; height: 19px; fill: currentColor; pointer-events: none; }
+    #shell-fab:hover { background: #2a355f; border-color: #8c7de0; opacity: 1; }
+    #shell-fab.dragging { cursor: grabbing; opacity: 1; }
+    #shell-fab-hide {
+      position: fixed; z-index: 91; width: 18px; height: 18px; padding: 0; line-height: 15px;
+      font-size: 12px; border-radius: 50%; border: 1px solid #6b76a8; background: #1b2444f2;
+      color: #cfd7ff; cursor: pointer; opacity: 0; transition: opacity .12s;
+    }
+    #shell-fab:not([hidden]):hover ~ #shell-fab-hide, #shell-fab-hide:hover { opacity: 1; }
+    #shell-fab-dot {
+      position: fixed; z-index: 90; width: 14px; height: 14px; padding: 0; border-radius: 50%;
+      border: 1px solid #8c7de0; background: #2a355fd0; cursor: pointer; opacity: .4;
+      transition: opacity .12s;
+    }
+    #shell-fab-dot:hover { opacity: 1; }
+    .fab-row { align-items: center; gap: 10px; }
+    .fab-row input[type=range] { flex: 1 1 auto; accent-color: #e5bc77; height: 18px; min-width: 80px; }
+    .fab-check { display: inline-flex; align-items: center; gap: 6px; color: #cfd7ff; font-size: 12.5px; white-space: nowrap; }
+    .settings-foot { margin-top: 10px; color: #7f89ae; font-size: 11px; line-height: 1.5; }
 
     .ios-panel { width: min(620px, 94vw); }
     .ios-panel p { color: #b7bedc; line-height: 1.75; }
@@ -150,12 +201,17 @@
 <body>
   <canvas id="canvas">Your browser does not support the canvas tag.</canvas>
   <noscript>Your browser does not support JavaScript.</noscript>
+  <button id="shell-fab" type="button" data-i18n-title="fab.title" data-i18n-aria="fab.aria" title="拖动移动 · 点击打开设置（资源包 / 存档 / 作弊）" aria-label="网页壳设置">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+  </button>
+  <button id="shell-fab-hide" type="button" data-i18n-title="fab.hide.title" data-i18n-aria="fab.hide.aria" title="隐藏悬浮按钮（设置里可重新显示）" aria-label="隐藏悬浮按钮" hidden>×</button>
+  <button id="shell-fab-dot" type="button" data-i18n-title="fab.dot.title" data-i18n-aria="fab.dot.aria" title="显示悬浮按钮" aria-label="显示悬浮按钮" hidden></button>
 
   <div id="status">
     <img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="assets/index.png" alt="">
     <div id="status-panel">
       <div id="status-kicker">MAHOUE ESCAPE · HuaYuanNET</div>
-      <div id="status-title">正在启动游戏</div>
+      <div id="status-title" data-i18n="status.starting">正在启动游戏</div>
       <progress id="status-progress"></progress>
       <div id="status-meta"></div>
       <div id="status-notice"></div>
@@ -167,7 +223,12 @@
       <div class="eyebrow">MAHOUE ESCAPE · SET</div>
       <div class="settings-heading">
         <h2 id="settings-title">资源包</h2>
-        <a class="github-link" href="https://github.com/huayuannet/MahouEscape" target="_blank" rel="noopener noreferrer" aria-label="打开 GitHub 仓库">
+        <label class="lang-pick"><select id="shell-lang" aria-label="Language">
+          <option value="zh">简体中文</option>
+          <option value="en">English</option>
+          <option value="ja">日本語</option>
+        </select></label>
+        <a class="github-link" href="https://github.com/huayuannet/MahouEscape" target="_blank" rel="noopener noreferrer" data-i18n-aria="github.aria" aria-label="打开 GitHub 仓库">
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.7 7.7 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
           <span>GitHub</span>
         </a>
@@ -177,59 +238,62 @@
       <div id="pack-list">
         <section class="pack-card" id="engine-cache-card">
           <div class="pack-head">
-            <div class="pack-name">引擎核心 <span class="pack-badge">自动缓存</span></div>
+            <div class="pack-name"><span data-i18n="engine.name">引擎核心</span> <span class="pack-badge" data-i18n="engine.badge">自动缓存</span></div>
             <div class="pack-size">37.7 MiB</div>
           </div>
-          <div class="pack-desc">游戏引擎，为避免加载时等待，建议先预下载</div>
+          <div class="pack-desc" data-i18n="engine.desc">游戏引擎，为避免加载时等待，建议先预下载</div>
           <div class="pack-status" id="status-engine">未缓存</div>
           <div class="pack-actions">
-            <button class="primary" type="button" id="download-engine">下载</button>
-            <button class="ghost" type="button" id="save-engine">保存到设备</button>
-            <button class="ghost" type="button" id="import-engine">本地导入</button>
-            <button class="ghost danger" type="button" id="remove-engine-cache" hidden>移除缓存</button>
-          </div>
-        </section>
-
-        <section class="pack-card" data-pack="optimized">
-          <div class="pack-head">
-            <div class="pack-name">优化资源 <span class="pack-badge">推荐</span></div>
-            <div class="pack-size">111 MiB</div>
-          </div>
-          <div class="pack-desc">优化资源，画面不变，压缩音频，体积更小</div>
-          <div class="pack-status" id="status-optimized">未下载</div>
-          <div class="pack-actions">
-            <button class="primary" type="button" data-use="optimized">下载并使用</button>
-            <button class="ghost" type="button" data-save-pack="optimized">保存到设备</button>
-            <button class="ghost danger" type="button" data-remove="optimized" hidden>移除缓存</button>
+            <button class="primary" type="button" id="download-engine" data-i18n="engine.download">下载</button>
+            <button class="ghost" type="button" id="save-engine" data-i18n="engine.save">保存到设备</button>
+            <button class="ghost" type="button" id="import-engine" data-i18n="engine.import">本地导入</button>
+            <button class="ghost danger" type="button" id="remove-engine-cache" data-i18n="engine.remove" hidden>移除缓存</button>
           </div>
         </section>
 
         <section class="pack-card" data-pack="original">
           <div class="pack-head">
-            <div class="pack-name">原始资源</div>
-            <div class="pack-size">322 MiB</div>
+            <div class="pack-name"><span data-i18n="pack.original.label">默认资源</span> <span class="pack-badge" data-i18n="pack.original.badge">推荐</span></div>
+            <div class="pack-size">274 MiB</div>
           </div>
-          <div class="pack-desc">原始高清资源，加载更久，占用更多内存</div>
+          <div class="pack-desc" data-i18n="pack.original.desc">完整资源包，基于V0.04构建</div>
+          <div id="pack-source-box">
+            <div class="pack-source-row">
+              <span class="pack-source-label" data-i18n="source.label">下载源</span>
+              <select id="pack-source" aria-label="Download source"></select>
+            </div>
+            <div class="pack-hint" data-i18n="source.hint">如下载较慢，可切换下载源或使用网络代理</div>
+          </div>
           <div class="pack-status" id="status-original">未下载</div>
           <div class="pack-actions">
-            <button class="primary" type="button" data-use="original">下载并使用</button>
-            <button class="ghost" type="button" data-save-pack="original">保存到设备</button>
-            <button class="ghost danger" type="button" data-remove="original" hidden>移除缓存</button>
+            <button class="primary" type="button" data-use="original" data-i18n="btn.useDownload">下载并使用</button>
+            <button class="ghost" type="button" data-save-pack="original" data-i18n="btn.save">保存到设备</button>
+            <button class="ghost danger" type="button" data-remove="original" data-i18n="btn.remove" hidden>移除缓存</button>
           </div>
         </section>
 
-        <section class="pack-card" data-pack="imported">
+        <section class="pack-card" data-pack="imported" id="imported-card" hidden>
           <div class="pack-head">
-            <div class="pack-name">本地资源包</div>
-            <div class="pack-size">自定义</div>
+            <div class="pack-name" data-i18n="pack.imported.label">本地资源包</div>
+            <div class="pack-size" data-i18n="pack.imported.size">自定义</div>
           </div>
-          <div class="pack-desc">从本地导入 .pck 文件，可加载自定义资源包</div>
+          <div class="pack-desc" data-i18n="pack.imported.desc">从本地导入的 .pck 资源包</div>
           <div class="pack-status" id="status-imported">未导入</div>
           <div class="pack-actions">
-            <button class="primary" type="button" id="use-imported" hidden>使用本地资源包</button>
-            <button class="ghost" type="button" id="import-file">选择本地文件</button>
-            <button class="ghost" type="button" id="save-imported" hidden>保存到设备</button>
-            <button class="ghost danger" type="button" data-remove="imported" hidden>移除缓存</button>
+            <button class="primary" type="button" id="use-imported" data-i18n="btn.useImported" hidden>使用本地资源包</button>
+            <button class="ghost" type="button" id="save-imported" data-i18n="btn.save" hidden>保存到设备</button>
+            <button class="ghost danger" type="button" data-remove="imported" data-i18n="btn.remove" hidden>移除缓存</button>
+          </div>
+        </section>
+
+        <section class="pack-card" id="shell-appearance">
+          <div class="pack-head">
+            <div class="pack-name" data-i18n="appearance.name">悬浮按钮</div>
+            <span class="pack-size" id="fab-opacity-label">不透明度 88%</span>
+          </div>
+          <div class="pack-actions fab-row">
+            <label class="fab-check"><input id="fab-visible" type="checkbox" checked> <span data-i18n="appearance.show">显示</span></label>
+            <input id="fab-opacity" type="range" min="30" max="100" step="1" value="88" data-i18n-aria="appearance.opacity.aria" aria-label="悬浮按钮不透明度">
           </div>
         </section>
 
@@ -241,34 +305,58 @@
       </div>
       <div id="pack-message"></div>
       <div class="settings-actions">
-        <button id="export-saves" class="subtle" type="button">导出存档</button>
-        <button id="import-saves" class="subtle" type="button">导入存档</button>
-        <button id="open-cheat-settings" class="subtle" type="button" hidden>作弊设置</button>
+        <button id="import-file" class="subtle" type="button" data-i18n="btn.importPack">导入资源包</button>
+        <button id="open-saves" class="subtle" type="button" data-i18n="btn.saves">存档操作</button>
+        <button id="open-cheat-settings" class="subtle" type="button" data-i18n="btn.cheat" hidden>作弊设置</button>
         <span class="spacer"></span>
-        <button id="settings-close" type="button">关闭</button>
+        <button id="settings-close" type="button" data-i18n="btn.close">关闭</button>
       </div>
-      <div class="settings-foot">下载的资源包由 @HuaYuanNET 基于互联网传播素材整理和二次创作，完全免费提供，仅供学习交流使用</div>
+      <div class="settings-foot" data-i18n="foot.text">下载的资源包由 @HuaYuanNET 基于互联网传播素材整理和二次创作，完全免费提供，仅供学习交流使用</div>
+    </div>
+  </div>
+
+  <div id="saves-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="saves-title">
+    <div id="saves-panel">
+      <div class="eyebrow">MAHOUE ESCAPE · SAVES</div>
+      <div class="settings-heading">
+        <h2 id="saves-title" data-i18n="saves.title">存档操作</h2>
+        <button id="saves-close" type="button" data-i18n="btn.close">关闭</button>
+      </div>
+      <p class="lead" data-i18n="saves.lead">每个「全局存档」包含游戏内的多个独立存档；切换会整包替换当前存档并重启游戏</p>
+      <div id="saves-list"></div>
+      <div id="saves-actions" class="settings-actions">
+        <button id="saves-new" class="subtle" type="button" data-i18n="saves.new">新建空白存档</button>
+        <button id="saves-copy" class="subtle" type="button" data-i18n="saves.copy">复制当前存档</button>
+        <button id="saves-export" class="subtle" type="button" data-i18n="saves.export">导出当前存档</button>
+        <button id="saves-import" class="subtle" type="button" data-i18n="saves.import">导入存档文件</button>
+      </div>
+      <div id="saves-message"></div>
     </div>
   </div>
 
   <div id="ios-guide" class="hidden" role="dialog" aria-modal="true" aria-labelledby="ios-title">
     <div class="ios-panel">
       <div class="eyebrow">MAHOUE ESCAPE · iOS</div>
-      <h2 id="ios-title">iOS 全屏游玩</h2>
-      <p>iPhone / iPad 上的 Safari 不支持网页全屏</p>
+      <h2 id="ios-title" data-i18n="ios.title">iOS 全屏游玩</h2>
+      <p data-i18n="ios.p1">iPhone / iPad 上的 Safari 不支持网页全屏</p>
       <div class="ios-steps">
-        1. 点击 Safari 的“分享”按钮<br>
-        2. 选择“添加到主屏幕”<br>
-        3. 从主屏幕图标启动游戏
+        <span data-i18n="ios.step1">1. 点击 Safari 的“分享”按钮</span><br>
+        <span data-i18n="ios.step2">2. 选择“添加到主屏幕”</span><br>
+        <span data-i18n="ios.step3">3. 从主屏幕图标启动游戏</span>
       </div>
-      <label class="ios-check"><input id="ios-dont-show" type="checkbox"> 不再提示</label>
+      <label class="ios-check"><input id="ios-dont-show" type="checkbox"> <span data-i18n="ios.dontShow">不再提示</span></label>
       <div class="ios-actions">
-        <span class="settings-foot" style="margin-top:0">也可忽略继续以窗口游玩</span>
-        <button id="ios-guide-close" type="button">确认</button>
+        <span class="settings-foot" style="margin-top:0" data-i18n="ios.ignore">也可忽略继续以窗口游玩</span>
+        <button id="ios-guide-close" type="button" data-i18n="ios.confirm">确认</button>
       </div>
     </div>
   </div>
 
+  <div id="pack-update-bar" class="hidden" role="status">
+    <span id="pack-update-text" data-i18n="update.initial">发现资源包更新</span>
+    <button id="pack-update-now" type="button" data-i18n="update.now">立即更新</button>
+    <button id="pack-update-later" type="button" data-i18n="update.later">稍后</button>
+  </div>
   <input id="pack-file-input" type="file" accept=".pck,application/octet-stream" hidden>
   <input id="engine-file-input" type="file" hidden>
   <input id="save-file-input" type="file" accept=".zip,application/zip" hidden>
@@ -284,20 +372,412 @@
     const ENGINE_WASM_URL = new URL('engine/index.wasm', location.href).href;
     const ENGINE_WASM_CACHE_KEY = `engine/index.wasm@${ENGINE_WASM_SIZE}`;
     const IOS_GUIDE_KEY = 'mahouescape_ios_guide_seen';
+
+    const LANG_KEY = 'mahouescape_shell_lang';
+    const LANGS = ['zh', 'en', 'ja'];
+    const I18N = {
+  "zh": {
+    "fab.title": "拖动移动 · 点击打开设置（资源包 / 存档 / 作弊）",
+    "fab.aria": "网页壳设置",
+    "fab.hide.title": "隐藏悬浮按钮（设置里可重新显示）",
+    "fab.hide.aria": "隐藏悬浮按钮",
+    "fab.dot.title": "显示悬浮按钮",
+    "fab.dot.aria": "显示悬浮按钮",
+    "status.starting": "正在启动游戏",
+    "title.packs": "资源包",
+    "title.settings": "设置",
+    "lead.required": "首次使用需要先下载或导入一个资源包",
+    "lead.settings": "已下载的资源包和引擎核心会保留在浏览器中，切换版本无需重新下载",
+    "github.aria": "打开 GitHub 仓库",
+    "lang.label": "语言",
+    "engine.name": "引擎核心",
+    "engine.badge": "自动缓存",
+    "engine.desc": "游戏引擎，为避免加载时等待，建议先预下载",
+    "engine.download": "下载",
+    "engine.redownload": "重新下载",
+    "engine.save": "保存到设备",
+    "engine.import": "本地导入",
+    "engine.remove": "移除缓存",
+    "engine.status.cached": "已缓存 · index.wasm · {0} MiB",
+    "engine.status.none": "未缓存",
+    "pack.original.label": "默认资源",
+    "pack.original.badge": "推荐",
+    "pack.original.desc": "完整资源包，基于V0.04构建",
+    "pack.imported.label": "本地资源包",
+    "pack.imported.size": "自定义",
+    "pack.imported.desc": "从本地导入的 .pck 资源包",
+    "pack.status.cached": "已缓存 · {0} MiB",
+    "pack.status.none": "未下载",
+    "pack.status.updateSuffix": " · 发现新版本",
+    "btn.useDownload": "下载并使用",
+    "btn.update": "下载更新",
+    "btn.current": "当前使用",
+    "btn.switch": "切换到此版本",
+    "btn.save": "保存到设备",
+    "btn.remove": "移除缓存",
+    "btn.useImported": "使用本地资源包",
+    "btn.importPack": "导入资源包",
+    "btn.export": "导出存档",
+    "btn.importSaves": "导入存档",
+    "btn.cheat": "作弊设置",
+    "btn.close": "关闭",
+    "imported.status": "已导入 · {0} · {1} MiB",
+    "imported.none": "未导入",
+    "appearance.name": "悬浮按钮",
+    "appearance.opacity": "不透明度 {0}%",
+    "appearance.show": "显示",
+    "appearance.opacity.aria": "悬浮按钮不透明度",
+    "foot.text": "下载的资源包由 @HuaYuanNET 基于互联网传播素材整理和二次创作，完全免费提供，仅供学习交流使用",
+    "update.initial": "发现资源包更新",
+    "update.text": "发现资源包更新：{0} · 建议下载更新",
+    "update.now": "立即更新",
+    "update.later": "稍后",
+    "ios.title": "iOS 全屏游玩",
+    "ios.p1": "iPhone / iPad 上的 Safari 不支持网页全屏",
+    "ios.step1": "1. 点击 Safari 的“分享”按钮",
+    "ios.step2": "2. 选择“添加到主屏幕”",
+    "ios.step3": "3. 从主屏幕图标启动游戏",
+    "ios.dontShow": "不再提示",
+    "ios.ignore": "也可忽略继续以窗口游玩",
+    "ios.confirm": "确认",
+    "msg.readCacheFail": "读取资源包缓存失败：",
+    "msg.engine.removed": "已移除引擎核心缓存，刷新后会重新下载。",
+    "msg.engine.removeFail": "移除引擎核心缓存失败：",
+    "msg.engine.done": "引擎核心下载完成。",
+    "msg.engine.downloadFail": "下载引擎核心失败：",
+    "msg.engine.saveStart": "已开始保存 index.wasm。",
+    "msg.engine.saveFail": "保存 index.wasm 失败：",
+    "msg.engine.imported": "引擎核心已导入，正在重新加载…",
+    "msg.engine.importFail": "引擎核心导入失败：",
+    "msg.updateDone": "更新完成，正在重启…",
+    "msg.updateFail": "更新失败：",
+    "msg.downloadingPack": "正在下载 {0}…",
+    "msg.downloadingPackN": "正在下载 {0} · {1} / {2} 片 · {3} / {4} MiB",
+    "msg.packDoneStart": "下载完成，正在启动…",
+    "msg.downloadFail": "下载失败：",
+    "msg.importingFile": "正在读取 {0}…",
+    "msg.importDone": "导入完成，正在启动…",
+    "msg.importFail": "导入失败：",
+    "msg.importRecognized": "识别为已收录的「{0}」，已放入对应栏位并设为当前使用",
+    "msg.savingPack": "已开始保存 {0}。",
+    "msg.saveFail": "保存资源包失败：",
+    "msg.packRemoved": "{0}缓存已移除",
+    "msg.removeFail": "移除失败：",
+    "msg.starting": "正在启动 {0}…",
+    "msg.startFail": "启动失败：",
+    "msg.importingSaves": "正在导入存档…",
+    "msg.saveImported": "已导入 {0} 个存档文件，正在重新加载…",
+    "msg.saveImportFail": "导入存档失败：",
+    "msg.noSaves": "没有找到可导出的存档文件",
+    "msg.exported": "已导出 {0} 个存档文件。",
+    "msg.exportFail": "导出存档失败：",
+    "prog.engine.downloading": "正在下载引擎核心…",
+    "prog.engine.downloadingN": "正在下载引擎核心 · {0} / {1} MiB",
+    "prog.engine.done": "引擎核心下载完成",
+    "status.loadFail": "加载失败\n{0}\n\n可以在标题界面点击“设置”，重新选择或导入资源包",
+    "err.manifestHttp": "资源包清单 HTTP {0}",
+    "err.packNotFound": "资源包不存在",
+    "err.manifestInvalid": "资源包清单无效",
+    "err.partSize": "{0} 大小不一致",
+    "err.partSha": "{0} 校验失败",
+    "err.mergedSize": "合并后的资源包大小不一致",
+    "err.notPck": "不是 Godot PCK 资源包",
+    "err.notWasm": "不是 WebAssembly 文件",
+    "err.wasmSize": "文件大小不符，需要 {0} 字节",
+    "err.wasmSizeMismatch": "index.wasm 大小不符（{0}）",
+    "err.startFirst": "请先启动游戏，再导入存档",
+    "err.noSaveDir": "当前浏览器没有游戏存档目录，请先进入游戏",
+    "err.noSavesZIP": "ZIP 中没有找到存档文件",
+    "err.notBackup": "不是 MahouEscape 存档备份",
+    "label.gamePack": "游戏资源包"
+  },
+  "en": {
+    "fab.title": "Drag to move · Click to open settings (Packs / Saves / Cheats)",
+    "fab.aria": "Web shell settings",
+    "fab.hide.title": "Hide floating button (re-enable it in settings)",
+    "fab.hide.aria": "Hide floating button",
+    "fab.dot.title": "Show floating button",
+    "fab.dot.aria": "Show floating button",
+    "status.starting": "Starting game",
+    "title.packs": "Resource packs",
+    "title.settings": "Settings",
+    "lead.required": "Download or import a resource pack to get started",
+    "lead.settings": "Downloaded packs and engine core stay in your browser — switching versions needs no re-download",
+    "github.aria": "Open the GitHub repository",
+    "lang.label": "Language",
+    "engine.name": "Engine core",
+    "engine.badge": "Auto-cached",
+    "engine.desc": "The game engine. Pre-download it to avoid waiting on first load",
+    "engine.download": "Download",
+    "engine.redownload": "Download again",
+    "engine.save": "Save to device",
+    "engine.import": "Import local",
+    "engine.remove": "Remove cache",
+    "engine.status.cached": "Cached · index.wasm · {0} MiB",
+    "engine.status.none": "Not cached",
+    "pack.original.label": "Default pack",
+    "pack.original.badge": "Recommended",
+    "pack.original.desc": "Full resource pack, built on V0.04",
+    "pack.imported.label": "Local pack",
+    "pack.imported.size": "Custom",
+    "pack.imported.desc": "Resource pack imported from a local .pck file",
+    "pack.status.cached": "Cached · {0} MiB",
+    "pack.status.none": "Not downloaded",
+    "pack.status.updateSuffix": " · New version available",
+    "btn.useDownload": "Download & play",
+    "btn.update": "Download update",
+    "btn.current": "In use",
+    "btn.switch": "Switch to this version",
+    "btn.save": "Save to device",
+    "btn.remove": "Remove cache",
+    "btn.useImported": "Use local pack",
+    "btn.importPack": "Import pack",
+    "btn.export": "Export saves",
+    "btn.importSaves": "Import saves",
+    "btn.cheat": "Cheat settings",
+    "btn.close": "Close",
+    "imported.status": "Imported · {0} · {1} MiB",
+    "imported.none": "Not imported",
+    "appearance.name": "Floating button",
+    "appearance.opacity": "Opacity {0}%",
+    "appearance.show": "Show",
+    "appearance.opacity.aria": "Floating button opacity",
+    "foot.text": "Resource packs are compiled and reworked by @HuaYuanNET from publicly shared assets, free of charge, for study and exchange only",
+    "update.initial": "Pack update available",
+    "update.text": "Pack update available: {0} · download recommended",
+    "update.now": "Update now",
+    "update.later": "Later",
+    "ios.title": "Play fullscreen on iOS",
+    "ios.p1": "Safari on iPhone / iPad does not support web fullscreen",
+    "ios.step1": "1. Tap the Share button in Safari",
+    "ios.step2": "2. Choose “Add to Home Screen”",
+    "ios.step3": "3. Launch the game from the home screen icon",
+    "ios.dontShow": "Don’t show again",
+    "ios.ignore": "You can ignore this and keep playing in a window",
+    "ios.confirm": "OK",
+    "msg.readCacheFail": "Failed to read pack cache: ",
+    "msg.engine.removed": "Engine core cache removed — it will download again on reload.",
+    "msg.engine.removeFail": "Failed to remove engine core cache: ",
+    "msg.engine.done": "Engine core downloaded.",
+    "msg.engine.downloadFail": "Engine core download failed: ",
+    "msg.engine.saveStart": "Saving index.wasm…",
+    "msg.engine.saveFail": "Failed to save index.wasm: ",
+    "msg.engine.imported": "Engine core imported, reloading…",
+    "msg.engine.importFail": "Engine core import failed: ",
+    "msg.updateDone": "Update complete, restarting…",
+    "msg.updateFail": "Update failed: ",
+    "msg.downloadingPack": "Downloading {0}…",
+    "msg.downloadingPackN": "Downloading {0} · {1} / {2} parts · {3} / {4} MiB",
+    "msg.packDoneStart": "Download complete, starting…",
+    "msg.downloadFail": "Download failed: ",
+    "msg.importingFile": "Reading {0}…",
+    "msg.importDone": "Import complete, starting…",
+    "msg.importFail": "Import failed: ",
+    "msg.importRecognized": "Recognized as the bundled “{0}” pack — stored in its slot and set as current",
+    "msg.savingPack": "Saving {0}…",
+    "msg.saveFail": "Failed to save pack: ",
+    "msg.packRemoved": "{0} cache removed",
+    "msg.removeFail": "Remove failed: ",
+    "msg.starting": "Starting {0}…",
+    "msg.startFail": "Failed to start: ",
+    "msg.importingSaves": "Importing saves…",
+    "msg.saveImported": "Imported {0} save files, reloading…",
+    "msg.saveImportFail": "Save import failed: ",
+    "msg.noSaves": "No save files found to export",
+    "msg.exported": "Exported {0} save files.",
+    "msg.exportFail": "Save export failed: ",
+    "prog.engine.downloading": "Downloading engine core…",
+    "prog.engine.downloadingN": "Downloading engine core · {0} / {1} MiB",
+    "prog.engine.done": "Engine core download complete",
+    "status.loadFail": "Failed to load\n{0}\n\nClick “Settings” on the title screen to choose or import a resource pack",
+    "err.manifestHttp": "Pack manifest HTTP {0}",
+    "err.packNotFound": "Resource pack not found",
+    "err.manifestInvalid": "Invalid pack manifest",
+    "err.partSize": "{0} size mismatch",
+    "err.partSha": "{0} checksum failed",
+    "err.mergedSize": "Merged pack size mismatch",
+    "err.notPck": "Not a Godot PCK file",
+    "err.notWasm": "Not a WebAssembly file",
+    "err.wasmSize": "File size mismatch: need {0} bytes",
+    "err.wasmSizeMismatch": "index.wasm size mismatch ({0})",
+    "err.startFirst": "Start the game first, then import saves",
+    "err.noSaveDir": "No game save directory in this browser — enter the game first",
+    "err.noSavesZIP": "No save files found in the ZIP",
+    "err.notBackup": "Not a MahouEscape save backup",
+    "label.gamePack": "Game pack"
+  },
+  "ja": {
+    "fab.title": "ドラッグで移動 · クリックで設定を開く（パック / セーブ / チート）",
+    "fab.aria": "Webシェルの設定",
+    "fab.hide.title": "フローティングボタンを隠す（設定で再表示できます）",
+    "fab.hide.aria": "フローティングボタンを隠す",
+    "fab.dot.title": "フローティングボタンを表示",
+    "fab.dot.aria": "フローティングボタンを表示",
+    "status.starting": "ゲームを起動中",
+    "title.packs": "リソースパック",
+    "title.settings": "設定",
+    "lead.required": "初回はリソースパックをダウンロードまたはインポートしてください",
+    "lead.settings": "ダウンロードしたパックとエンジンコアはブラウザに保存され、切り替えても再ダウンロード不要です",
+    "github.aria": "GitHub リポジトリを開く",
+    "lang.label": "言語",
+    "engine.name": "エンジンコア",
+    "engine.badge": "自動キャッシュ",
+    "engine.desc": "ゲームエンジンです。初回ロードの待ち時間を避けるため、事前ダウンロードを推奨します",
+    "engine.download": "ダウンロード",
+    "engine.redownload": "再ダウンロード",
+    "engine.save": "端末に保存",
+    "engine.import": "ローカルからインポート",
+    "engine.remove": "キャッシュ削除",
+    "engine.status.cached": "キャッシュ済み · index.wasm · {0} MiB",
+    "engine.status.none": "未キャッシュ",
+    "pack.original.label": "デフォルトパック",
+    "pack.original.badge": "おすすめ",
+    "pack.original.desc": "フルリソースパック（V0.04 ベース）",
+    "pack.imported.label": "ローカルパック",
+    "pack.imported.size": "カスタム",
+    "pack.imported.desc": "ローカルの .pck ファイルからインポートしたパック",
+    "pack.status.cached": "キャッシュ済み · {0} MiB",
+    "pack.status.none": "未ダウンロード",
+    "pack.status.updateSuffix": " · 新しいバージョンあり",
+    "btn.useDownload": "ダウンロードして開始",
+    "btn.update": "更新をダウンロード",
+    "btn.current": "使用中",
+    "btn.switch": "このバージョンに切り替え",
+    "btn.save": "端末に保存",
+    "btn.remove": "キャッシュ削除",
+    "btn.useImported": "ローカルパックを使用",
+    "btn.importPack": "パックをインポート",
+    "btn.export": "セーブをエクスポート",
+    "btn.importSaves": "セーブをインポート",
+    "btn.cheat": "チート設定",
+    "btn.close": "閉じる",
+    "imported.status": "インポート済み · {0} · {1} MiB",
+    "imported.none": "未インポート",
+    "appearance.name": "フローティングボタン",
+    "appearance.opacity": "不透明度 {0}%",
+    "appearance.show": "表示",
+    "appearance.opacity.aria": "フローティングボタンの不透明度",
+    "foot.text": "配布パックは @HuaYuanNET がネット上で共有されている素材を整理・二次創作したもので、完全無料・学習と交流目的のみです",
+    "update.initial": "パックの更新があります",
+    "update.text": "パックの更新があります：{0} · 更新をダウンロード",
+    "update.now": "今すぐ更新",
+    "update.later": "後で",
+    "ios.title": "iOS でフルスクリーン再生",
+    "ios.p1": "iPhone / iPad の Safari は Web 全画面に対応していません",
+    "ios.step1": "1. Safari の「共有」ボタンを押す",
+    "ios.step2": "2. 「ホーム画面に追加」を選択",
+    "ios.step3": "3. ホーム画面のアイコンからゲームを起動",
+    "ios.dontShow": "次回から表示しない",
+    "ios.ignore": "無視してウィンドウのまま遊ぶこともできます",
+    "ios.confirm": "OK",
+    "msg.readCacheFail": "パックキャッシュの読み込みに失敗：",
+    "msg.engine.removed": "エンジンコアのキャッシュを削除しました。再読み込みで再ダウンロードされます。",
+    "msg.engine.removeFail": "エンジンコアのキャッシュ削除に失敗：",
+    "msg.engine.done": "エンジンコアのダウンロードが完了しました。",
+    "msg.engine.downloadFail": "エンジンコアのダウンロードに失敗：",
+    "msg.engine.saveStart": "index.wasm の保存を開始しました。",
+    "msg.engine.saveFail": "index.wasm の保存に失敗：",
+    "msg.engine.imported": "エンジンコアをインポートしました。再読み込み中…",
+    "msg.engine.importFail": "エンジンコアのインポートに失敗：",
+    "msg.updateDone": "更新完了、再起動中…",
+    "msg.updateFail": "更新に失敗：",
+    "msg.downloadingPack": "{0} をダウンロード中…",
+    "msg.downloadingPackN": "{0} をダウンロード中 · {1} / {2} パート · {3} / {4} MiB",
+    "msg.packDoneStart": "ダウンロード完了、起動中…",
+    "msg.downloadFail": "ダウンロードに失敗：",
+    "msg.importingFile": "{0} を読み込み中…",
+    "msg.importDone": "インポート完了、起動中…",
+    "msg.importFail": "インポートに失敗：",
+    "msg.importRecognized": "既存の「{0}」として認識し、対応スロットに保存して使用中に設定しました",
+    "msg.savingPack": "{0} の保存を開始しました。",
+    "msg.saveFail": "パックの保存に失敗：",
+    "msg.packRemoved": "{0} のキャッシュを削除しました",
+    "msg.removeFail": "削除に失敗：",
+    "msg.starting": "{0} を起動中…",
+    "msg.startFail": "起動に失敗：",
+    "msg.importingSaves": "セーブをインポート中…",
+    "msg.saveImported": "{0} 個のセーブをインポートしました。再読み込み中…",
+    "msg.saveImportFail": "セーブのインポートに失敗：",
+    "msg.noSaves": "エクスポート可能なセーブが見つかりません",
+    "msg.exported": "{0} 個のセーブをエクスポートしました。",
+    "msg.exportFail": "セーブのエクスポートに失敗：",
+    "prog.engine.downloading": "エンジンコアをダウンロード中…",
+    "prog.engine.downloadingN": "エンジンコアをダウンロード中 · {0} / {1} MiB",
+    "prog.engine.done": "エンジンコアのダウンロード完了",
+    "status.loadFail": "読み込みに失敗\n{0}\n\nタイトル画面の「設定」からリソースパックを選択またはインポートしてください",
+    "err.manifestHttp": "パックマニフェスト HTTP {0}",
+    "err.packNotFound": "リソースパックがありません",
+    "err.manifestInvalid": "パックマニフェストが無効です",
+    "err.partSize": "{0} のサイズが一致しません",
+    "err.partSha": "{0} のチェックサムが一致しません",
+    "err.mergedSize": "結合後のパックサイズが一致しません",
+    "err.notPck": "Godot PCK ファイルではありません",
+    "err.notWasm": "WebAssembly ファイルではありません",
+    "err.wasmSize": "サイズが一致しません（{0} バイト必要）",
+    "err.wasmSizeMismatch": "index.wasm のサイズが一致しません（{0}）",
+    "err.startFirst": "先にゲームを起動してからセーブをインポートしてください",
+    "err.noSaveDir": "このブラウザにはセーブフォルダがありません。先にゲームに入ってください",
+    "err.noSavesZIP": "ZIP 内にセーブファイルが見つかりません",
+    "err.notBackup": "MahouEscape のセーブバックアップではありません",
+    "label.gamePack": "ゲームパック"
+  }
+};
+    Object.assign(I18N.zh, {"btn.saves": "存档操作", "saves.title": "存档操作", "saves.lead": "每个「全局存档」包含游戏内的多个独立存档；切换会整包替换当前存档并重启游戏", "saves.new": "新建空白存档", "saves.copy": "复制当前存档", "saves.export": "导出当前存档", "saves.import": "导入存档文件", "saves.switch": "切换", "saves.rename": "重命名", "saves.delete": "删除", "saves.exportOne": "导出", "saves.activeTag": "当前", "saves.meta": "{0} 个游戏存档 · {1}", "saves.namePrefix": "存档 {0}", "saves.namePrompt": "输入全局存档名称", "saves.confirmDelete": "删除全局存档「{0}」？里面所有游戏内存档都会一起删除", "saves.created": "已新建全局存档「{0}」，正在重启…", "saves.copied": "已复制为「{0}」", "saves.switching": "正在切换到「{0}」…", "saves.deleted": "已删除「{0}」", "saves.renamed": "已重命名为「{0}」", "saves.exported": "已导出「{0}」的存档文件", "saves.imported": "已导入为全局存档「{0}」，正在切换…", "saves.importing": "正在导入存档…", "saves.importFail": "导入存档失败：", "saves.loadFail": "读取全局存档失败：", "saves.noFiles": "该全局存档里还没有游戏内存档", "saves.opFail": "操作失败：", "saves.noActive": "没有当前全局存档", "saves.importedName": "{0}", "source.label": "下载源", "source.direct": "默认（本站）", "source.hint": "如下载较慢，可切换下载源或使用网络代理"});
+    Object.assign(I18N.en, {"btn.saves": "Saves", "saves.title": "Save management", "saves.lead": "Each “global save” holds the game’s own multiple saves; switching swaps the whole set and restarts the game", "saves.new": "New empty save", "saves.copy": "Duplicate current", "saves.export": "Export current", "saves.import": "Import save file", "saves.switch": "Switch", "saves.rename": "Rename", "saves.delete": "Delete", "saves.exportOne": "Export", "saves.activeTag": "Active", "saves.meta": "{0} in-game saves · {1}", "saves.namePrefix": "Save {0}", "saves.namePrompt": "Global save name", "saves.confirmDelete": "Delete global save “{0}”? All in-game saves inside it are deleted too", "saves.created": "Created global save “{0}”, restarting…", "saves.copied": "Duplicated as “{0}”", "saves.switching": "Switching to “{0}”…", "saves.deleted": "Deleted “{0}”", "saves.renamed": "Renamed to “{0}”", "saves.exported": "Exported the save file of “{0}”", "saves.imported": "Imported as global save “{0}”, switching…", "saves.importing": "Importing saves…", "saves.importFail": "Save import failed: ", "saves.loadFail": "Failed to read global saves: ", "saves.noFiles": "This global save has no in-game saves yet", "saves.opFail": "Operation failed: ", "saves.noActive": "No active global save", "saves.importedName": "{0}", "source.label": "Download source", "source.direct": "Default (this site)", "source.hint": "If the download is slow, switch the download source or use a network proxy"});
+    Object.assign(I18N.ja, {"btn.saves": "セーブ管理", "saves.title": "セーブ管理", "saves.lead": "「グローバルセーブ」はゲーム内の複数のセーブをまとめたものです。切り替えるとセットごと入れ替えて再起動します", "saves.new": "新規（空）セーブ", "saves.copy": "現在のセーブを複製", "saves.export": "現在のセーブを書き出し", "saves.import": "セーブファイルを読み込み", "saves.switch": "切り替え", "saves.rename": "名前を変更", "saves.delete": "削除", "saves.exportOne": "書き出し", "saves.activeTag": "使用中", "saves.meta": "ゲーム内セーブ {0} 件 · {1}", "saves.namePrefix": "セーブ {0}", "saves.namePrompt": "グローバルセーブの名前", "saves.confirmDelete": "グローバルセーブ「{0}」を削除しますか？内部のセーブもすべて削除されます", "saves.created": "グローバルセーブ「{0}」を作成しました。再起動中…", "saves.copied": "「{0}」として複製しました", "saves.switching": "「{0}」に切り替え中…", "saves.deleted": "「{0}」を削除しました", "saves.renamed": "「{0}」に名前を変更しました", "saves.exported": "「{0}」のセーブを書き出しました", "saves.imported": "グローバルセーブ「{0}」として読み込みました。切り替え中…", "saves.importing": "セーブを読み込み中…", "saves.importFail": "セーブの読み込みに失敗：", "saves.loadFail": "グローバルセーブの読み込みに失敗：", "saves.noFiles": "このグローバルセーブにはまだセーブがありません", "saves.opFail": "操作に失敗：", "saves.noActive": "現在のグローバルセーブがありません", "saves.importedName": "{0}", "source.label": "ダウンロード元", "source.direct": "デフォルト（このサイト）", "source.hint": "ダウンロードが遅い場合は、ダウンロード元を切り替えるかプロキシを使ってください"});
+    function readShellLang() {
+      try {
+        const v = localStorage.getItem(LANG_KEY);
+        return LANGS.includes(v) ? v : 'zh';
+      } catch (err) { return 'zh'; }
+    }
+    let shellLang = readShellLang();
+    function t(key, ...args) {
+      const dict = I18N[shellLang] || I18N.zh;
+      let out = dict[key] !== undefined ? dict[key] : (I18N.zh[key] !== undefined ? I18N.zh[key] : key);
+      args.forEach((value, index) => { out = out.split('{' + index + '}').join(String(value)); });
+      return out;
+    }
+    function applyI18n() {
+      for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+      for (const el of document.querySelectorAll('[data-i18n-title]')) el.setAttribute('title', t(el.dataset.i18nTitle));
+      for (const el of document.querySelectorAll('[data-i18n-aria]')) el.setAttribute('aria-label', t(el.dataset.i18nAria));
+      const select = document.getElementById('shell-lang');
+      if (select && select.value !== shellLang) select.value = shellLang;
+      document.documentElement.lang = shellLang === 'zh' ? 'zh-CN' : shellLang;
+    }
+    function setShellLang(lang) {
+      if (!LANGS.includes(lang)) return;
+      shellLang = lang;
+      try { localStorage.setItem(LANG_KEY, lang); } catch (err) {}
+      applyI18n();
+      applyModalChrome();
+      refreshPackModal();
+      refreshEngineCacheStatus();
+      applyFabStyle();
+      showPackUpdateBar(packUpdates);
+      initPackSources();
+      const savesModalEl = document.getElementById('saves-modal');
+      if (savesModalEl && !savesModalEl.classList.contains('hidden')) renderSaveSlots();
+    }
+    function applyModalChrome() {
+      settingsTitle.textContent = packModalRequired ? t('title.packs') : t('title.settings');
+      settingsLead.textContent = packModalRequired ? t('lead.required') : t('lead.settings');
+    }
     const PACKS = {
-      optimized: { label: '优化资源', size: 116310092, file: 'optimized.pck', sizeLabel: '111 MiB', desc: '优化资源，画面不变，压缩音频，体积更小' },
-      original: { label: '原始资源', size: 337568588, file: 'original.pck', sizeLabel: '322 MiB', desc: '原始高清资源，加载更久，占用更多内存' },
-      imported: { label: '本地资源包', size: 0, file: null, sizeLabel: '自定义', desc: '从本地导入 .pck 文件' },
+      original: { size: 287665950, file: 'default.pck', sizeLabel: '274 MiB' },
+      imported: { size: 0, file: null, sizeLabel: '' },
     };
-    const PACK_IDS = ['optimized', 'original', 'imported'];
+    function packLabel(id) { return t('pack.' + id + '.label'); }
+    const PRESET_PACK_IDS = ['original'];
+    const PACK_IDS = ['original', 'imported'];
     const packCards = {};
     for (const id of PACK_IDS) packCards[id] = document.querySelector(`.pack-card[data-pack="${id}"]`);
     const settingsModal = document.getElementById('settings-modal');
     const settingsTitle = document.getElementById('settings-title');
     const settingsLead = document.getElementById('settings-lead');
     const settingsClose = document.getElementById('settings-close');
-    const exportSavesButton = document.getElementById('export-saves');
-    const importSavesButton = document.getElementById('import-saves');
+    const openSavesButton = document.getElementById('open-saves');
     const saveFileInput = document.getElementById('save-file-input');
     const openCheatSettingsButton = document.getElementById('open-cheat-settings');
     const packMessage = document.getElementById('pack-message');
@@ -326,7 +806,11 @@
 
     function readSelectedVariant() {
       try {
-        const value = localStorage.getItem(STORAGE_KEY);
+        let value = localStorage.getItem(STORAGE_KEY);
+        if (value === 'optimized') {
+          value = 'original';
+          try { localStorage.setItem(STORAGE_KEY, 'original'); } catch (err) {}
+        }
         return PACK_IDS.includes(value) ? value : null;
       } catch (err) {
         return null;
@@ -478,7 +962,7 @@
 
     async function fetchEngineWasmNetwork(withProgress = false) {
       const fetcher = window.__mahoEngineFetch || window.fetch.bind(window);
-      if (withProgress) showPackProgress(0, ENGINE_WASM_SIZE, '正在下载引擎核心…');
+      if (withProgress) showPackProgress(0, ENGINE_WASM_SIZE, t('prog.engine.downloading'));
       const response = await fetcher(ENGINE_WASM_URL, { cache: 'no-store' });
       if (!response.ok) throw new Error(`index.wasm HTTP ${response.status}`);
       let buffer;
@@ -491,18 +975,18 @@
           if (done) break;
           chunks.push(value);
           received += value.length;
-          showPackProgress(received, ENGINE_WASM_SIZE, `正在下载引擎核心 · ${formatMiB(received)} / ${formatMiB(ENGINE_WASM_SIZE)} MiB`);
+          showPackProgress(received, ENGINE_WASM_SIZE, t('prog.engine.downloadingN', formatMiB(received), formatMiB(ENGINE_WASM_SIZE)));
         }
         buffer = await new Blob(chunks).arrayBuffer();
       } else {
         buffer = await response.arrayBuffer();
       }
       if (buffer.byteLength !== ENGINE_WASM_SIZE) {
-        throw new Error(`index.wasm 大小不符（${buffer.byteLength}）`);
+        throw new Error(t('err.wasmSizeMismatch', buffer.byteLength));
       }
       await putEngineFile(ENGINE_WASM_CACHE_KEY, buffer, 'application/wasm');
       if (withProgress) {
-        showPackProgress(ENGINE_WASM_SIZE, ENGINE_WASM_SIZE, '引擎核心下载完成');
+        showPackProgress(ENGINE_WASM_SIZE, ENGINE_WASM_SIZE, t('prog.engine.done'));
       }
       return buffer;
     }
@@ -513,27 +997,32 @@
       try {
         records = await Promise.all(PACK_IDS.map(getPack));
       } catch (err) {
-        if (token === packRenderToken) setPackMessage('读取资源包缓存失败：' + err.message);
+        if (token === packRenderToken) setPackMessage(t('msg.readCacheFail') + err.message);
         return;
       }
       if (token !== packRenderToken) return;
-      const cached = { optimized: records[0], original: records[1], imported: records[2] };
-      for (const id of ['optimized', 'original']) {
+      const cached = {};
+      PACK_IDS.forEach((id, index) => { cached[id] = records[index]; });
+      for (const id of PRESET_PACK_IDS) {
         const rec = cached[id];
         const card = packCards[id];
+        if (!card) continue;
         const status = document.getElementById('status-' + id);
         const useButton = card.querySelector(`[data-use="${id}"]`);
         const saveButton = card.querySelector(`[data-save-pack="${id}"]`);
         const removeButton = card.querySelector(`[data-remove="${id}"]`);
         const isCurrent = selectedVariant === id && !!rec;
-        status.textContent = rec ? `已缓存 · ${formatMiB(rec.size)} MiB` : '未下载';
-        status.className = 'pack-status' + (rec ? ' cached' : '') + (isCurrent ? ' current' : '');
+        const update = packUpdates[id];
+        status.textContent = rec ? (t('pack.status.cached', formatMiB(rec.size)) + (update ? t('pack.status.updateSuffix') : '')) : t('pack.status.none');
+        status.className = 'pack-status' + (rec ? ' cached' : '') + (isCurrent ? ' current' : '') + (update ? ' update' : '');
         card.classList.toggle('current', isCurrent);
-        useButton.textContent = rec ? (isCurrent ? '当前使用' : '切换到此版本') : '下载并使用';
-        useButton.disabled = packBusy || isCurrent;
+        useButton.textContent = update ? t('btn.update') : (rec ? (isCurrent ? t('btn.current') : t('btn.switch')) : t('btn.useDownload'));
+        useButton.disabled = packBusy || (isCurrent && !update);
         saveButton.disabled = packBusy;
         removeButton.hidden = !rec;
         removeButton.disabled = packBusy;
+        const sourceBox = document.getElementById('pack-source-box');
+        if (sourceBox) sourceBox.hidden = !(!rec || !!update);
       }
       const imported = cached.imported;
       const importedCard = packCards.imported;
@@ -542,35 +1031,35 @@
       const importedSave = document.getElementById('save-imported');
       const importedRemove = importedCard.querySelector('[data-remove="imported"]');
       const isImportedCurrent = selectedVariant === 'imported' && !!imported;
+      importedCard.hidden = !imported;
       if (imported) {
-        importedStatus.textContent = `已导入 · ${imported.fileName} · ${formatMiB(imported.size)} MiB`;
+        importedStatus.textContent = t('imported.status', imported.fileName, formatMiB(imported.size));
         importedStatus.className = 'pack-status cached' + (isImportedCurrent ? ' current' : '');
       } else {
-        importedStatus.textContent = '未导入';
+        importedStatus.textContent = t('imported.none');
         importedStatus.className = 'pack-status';
       }
       importedCard.classList.toggle('current', isImportedCurrent);
       importedUse.hidden = !imported;
-      importedUse.textContent = isImportedCurrent ? '当前使用' : '使用本地资源包';
+      importedUse.textContent = isImportedCurrent ? t('btn.current') : t('btn.useImported');
       importedUse.disabled = packBusy || isImportedCurrent;
       importedSave.hidden = !imported;
       importedSave.disabled = packBusy;
       importedRemove.hidden = !imported;
       importedRemove.disabled = packBusy;
       await refreshEngineCacheStatus();
-      exportSavesButton.disabled = packBusy;
-      importSavesButton.disabled = packBusy;
+      if (openSavesButton) openSavesButton.disabled = packBusy;
     }
 
     async function refreshEngineCacheStatus() {
       let rec = null;
       try { rec = await getEngineFile(ENGINE_WASM_CACHE_KEY); } catch (err) {}
       const cached = !!(rec && rec.buffer && rec.buffer.byteLength === ENGINE_WASM_SIZE);
-      engineCacheStatus.textContent = cached ? `已缓存 · index.wasm · ${formatMiB(rec.buffer.byteLength)} MiB` : '未缓存';
+      engineCacheStatus.textContent = cached ? t('engine.status.cached', formatMiB(rec.buffer.byteLength)) : t('engine.status.none');
       engineCacheStatus.className = 'pack-status' + (cached ? ' cached' : '');
       engineCacheRemove.hidden = !cached;
       engineCacheRemove.disabled = packBusy;
-      engineDownloadButton.textContent = cached ? '重新下载' : '下载';
+      engineDownloadButton.textContent = cached ? t('engine.redownload') : t('engine.download');
       engineDownloadButton.disabled = packBusy;
       engineSaveButton.disabled = packBusy;
       engineImportButton.disabled = packBusy;
@@ -580,9 +1069,9 @@
       if (packBusy) return;
       try {
         await deleteEngineFile(ENGINE_WASM_CACHE_KEY);
-        setPackMessage('已移除引擎核心缓存，刷新后会重新下载。', true);
+        setPackMessage(t('msg.engine.removed'), true);
       } catch (err) {
-        setPackMessage('移除引擎核心缓存失败：' + err.message);
+        setPackMessage(t('msg.engine.removeFail') + err.message);
       }
       await refreshEngineCacheStatus();
     }
@@ -593,9 +1082,9 @@
       refreshPackModal();
       try {
         await fetchEngineWasmNetwork(true);
-        setPackMessage('引擎核心下载完成。', true);
+        setPackMessage(t('msg.engine.done'), true);
       } catch (err) {
-        setPackMessage('下载引擎核心失败：' + err.message);
+        setPackMessage(t('msg.engine.downloadFail') + err.message);
       }
       packBusy = false;
       await refreshPackModal();
@@ -612,9 +1101,9 @@
           rec = { buffer };
         }
         downloadBlob(new Blob([rec.buffer], { type: 'application/wasm' }), 'index.wasm', 600000);
-        setPackMessage('已开始保存 index.wasm。', true);
+        setPackMessage(t('msg.engine.saveStart'), true);
       } catch (err) {
-        setPackMessage('保存 index.wasm 失败：' + err.message);
+        setPackMessage(t('msg.engine.saveFail') + err.message);
       }
       packBusy = false;
       await refreshPackModal();
@@ -626,43 +1115,649 @@
       refreshPackModal();
       try {
         if (file.size !== ENGINE_WASM_SIZE) {
-          throw new Error(`文件大小不符，需要 ${ENGINE_WASM_SIZE} 字节`);
+          throw new Error(t('err.wasmSize', ENGINE_WASM_SIZE));
         }
         const head = new Uint8Array(await file.slice(0, 4).arrayBuffer());
         if (String.fromCharCode(...head) !== '\0asm') {
-          throw new Error('不是 WebAssembly 文件');
+          throw new Error(t('err.notWasm'));
         }
         const buffer = await file.arrayBuffer();
         await putEngineFile(ENGINE_WASM_CACHE_KEY, buffer, 'application/wasm');
-        setPackMessage('引擎核心已导入，正在重新加载…', true);
+        setPackMessage(t('msg.engine.imported'), true);
         location.reload();
       } catch (err) {
         packBusy = false;
-        setPackMessage('引擎核心导入失败：' + err.message);
+        setPackMessage(t('msg.engine.importFail') + err.message);
         await refreshPackModal();
       }
     }
 
+    // ===== download sources (direct / jsDelivr / proxy) =====
+    const PACK_SOURCE_KEY = 'mahouescape_download_source';
+    let packSources = [];
+    let packSourceId = (() => { try { return localStorage.getItem(PACK_SOURCE_KEY) || 'direct'; } catch (err) { return 'direct'; } })();
+
+    function getPackSource() {
+      return packSources.find((src) => src.id === packSourceId) || packSources[0] || { id: 'direct', label: '', prefix: '' };
+    }
+    function resolvePackUrl(rel) {
+      const src = getPackSource();
+      if (!src || !src.prefix) return rel;
+      return String(src.prefix).replace(/\/?$/, '/') + String(rel).replace(/^\/+/, '');
+    }
+    async function initPackSources() {
+      const select = document.getElementById('pack-source');
+      if (!select) return;
+      let list = [];
+      try {
+        const manifest = await getPackManifest();
+        if (manifest && Array.isArray(manifest.downloadSources)) list = manifest.downloadSources;
+      } catch (err) {}
+      if (!list.length) list = [{ id: 'direct', label: '', prefix: '' }];
+      packSources = list;
+      if (!list.some((src) => src.id === packSourceId)) packSourceId = list[0].id;
+      select.innerHTML = '';
+      for (const src of list) {
+        const opt = document.createElement('option');
+        opt.value = src.id;
+        opt.textContent = src.id === 'direct' ? t('source.direct') : (src.label || src.id);
+        select.appendChild(opt);
+      }
+      select.value = packSourceId;
+    }
+    (function initPackSourceSelect() {
+      const select = document.getElementById('pack-source');
+      if (!select) return;
+      select.addEventListener('change', () => {
+        packSourceId = select.value;
+        try { localStorage.setItem(PACK_SOURCE_KEY, packSourceId); } catch (err) {}
+      });
+    })();
+
+    // ===== global save slots: each slot holds the game's own multiple saves =====
+    const SAVES_DB = 'mahouescape_saves';
+    const SAVES_STORE = 'slots';
+    const ACTIVE_SAVE_KEY = 'mahouescape_active_save';
+    const DEFAULT_SAVE_DIR = '/userfs/godot/app_userdata/魔法少女又白给了 · 机械生产基地';
+    let activeSaveId = (() => { try { return localStorage.getItem(ACTIVE_SAVE_KEY); } catch (err) { return null; } })();
+    let saveBusy = false;
+
+    function writeActiveSaveId(id) {
+      activeSaveId = id || null;
+      try {
+        if (id) localStorage.setItem(ACTIVE_SAVE_KEY, id);
+        else localStorage.removeItem(ACTIVE_SAVE_KEY);
+      } catch (err) {}
+    }
+    function openSlotDb() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(SAVES_DB, 1);
+        request.onupgradeneeded = () => {
+          const db = request.result;
+          if (!db.objectStoreNames.contains(SAVES_STORE)) db.createObjectStore(SAVES_STORE, { keyPath: 'id' });
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+    async function slotList() {
+      const db = await openSlotDb();
+      const slots = await new Promise((resolve, reject) => {
+        const request = db.transaction(SAVES_STORE, 'readonly').objectStore(SAVES_STORE).getAll();
+        request.onsuccess = () => resolve(request.result || []);
+        request.onerror = () => reject(request.error);
+      });
+      db.close();
+      return slots;
+    }
+    async function slotPut(slot) {
+      const db = await openSlotDb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(SAVES_STORE, 'readwrite');
+        tx.objectStore(SAVES_STORE).put(slot);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error || new Error('写入全局存档失败'));
+      });
+      db.close();
+    }
+    async function slotDelete(id) {
+      const db = await openSlotDb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(SAVES_STORE, 'readwrite');
+        tx.objectStore(SAVES_STORE).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+    }
+    function openUserfsDb() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open('/userfs');
+        request.onupgradeneeded = () => {
+          const db = request.result;
+          if (!db.objectStoreNames.contains('FILE_DATA')) db.createObjectStore('FILE_DATA');
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+    async function userfsReadAll() {
+      try {
+        if (typeof indexedDB.databases === 'function') {
+          const dbs = await indexedDB.databases();
+          if (!dbs.some((info) => info.name === '/userfs')) return [];
+        }
+      } catch (err) {}
+      const db = await openUserfsDb();
+      if (!db.objectStoreNames.contains('FILE_DATA')) { db.close(); return []; }
+      const store = db.transaction('FILE_DATA', 'readonly').objectStore('FILE_DATA');
+      const keys = await new Promise((resolve, reject) => {
+        const request = store.getAllKeys();
+        request.onsuccess = () => resolve(request.result || []);
+        request.onerror = () => reject(request.error);
+      });
+      const out = [];
+      for (const key of keys) {
+        const value = await new Promise((resolve, reject) => {
+          const request = store.get(key);
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        });
+        if (!value) continue;
+        let contents;
+        const raw = value.contents;
+        if (raw instanceof Uint8Array) contents = raw;
+        else if (raw instanceof ArrayBuffer) contents = new Uint8Array(raw.slice(0));
+        else if (raw && ArrayBuffer.isView(raw)) contents = new Uint8Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength));
+        else if (typeof raw === 'string') contents = new TextEncoder().encode(raw);
+        else if (raw && typeof raw === 'object') { try { contents = new Uint8Array(Object.values(raw)); } catch (err) {} }
+        out.push({ key: String(key), mode: value.mode || 0, timestamp: value.timestamp ? +new Date(value.timestamp) : 0, contents });
+      }
+      db.close();
+      return out;
+    }
+    async function userfsWriteAll(entries) {
+      const db = await openUserfsDb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction('FILE_DATA', 'readwrite');
+        const store = tx.objectStore('FILE_DATA');
+        store.clear();
+        for (const entry of entries || []) {
+          const record = { timestamp: new Date(entry.timestamp || Date.now()), mode: entry.mode || 33206 };
+          if (entry.contents) record.contents = entry.contents;
+          store.put(record, entry.key);
+        }
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error || new Error('写入存档失败'));
+      });
+      db.close();
+    }
+    function slotDirEntries() {
+      return ['/userfs/godot', '/userfs/godot/app_userdata', DEFAULT_SAVE_DIR].map((key) => ({ key, mode: 16893, timestamp: Date.now() }));
+    }
+    function newSlotId() {
+      return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    }
+    function slotGameFileCount(slot) {
+      return (slot && slot.files ? slot.files : []).filter((f) => String(f.key || '').split('/').pop().startsWith('g2_') && f.contents).length;
+    }
+    async function slotEnsureActive() {
+      let slots = await slotList();
+      slots.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      if (activeSaveId && slots.some((slot) => slot.id === activeSaveId)) return slots;
+      if (!slots.length) {
+        const files = await userfsReadAll();
+        const slot = { id: newSlotId(), name: t('saves.namePrefix', 1), createdAt: Date.now(), updatedAt: Date.now(), files };
+        await slotPut(slot);
+        writeActiveSaveId(slot.id);
+        return [slot];
+      }
+      writeActiveSaveId(slots[0].id);
+      return slots;
+    }
+    async function slotSnapshot(id) {
+      if (!id) return;
+      const slots = await slotList();
+      const slot = slots.find((item) => item.id === id);
+      if (!slot) return;
+      slot.files = await userfsReadAll();
+      slot.updatedAt = Date.now();
+      await slotPut(slot);
+    }
+    async function slotSwitch(id) {
+      if (saveBusy) return;
+      const slots = await slotList();
+      const target = slots.find((item) => item.id === id);
+      if (!target || id === activeSaveId) return;
+      saveBusy = true;
+      try {
+        await flushUserfs();
+        await slotSnapshot(activeSaveId);
+        await userfsWriteAll(target.files || []);
+        writeActiveSaveId(id);
+        setSavesMessage(t('saves.switching', target.name || target.id), true);
+        setTimeout(() => location.reload(), 400);
+      } catch (err) {
+        saveBusy = false;
+        setSavesMessage(t('saves.opFail') + err.message);
+        renderSaveSlots();
+      }
+    }
+    async function slotCreateEmpty() {
+      if (saveBusy) return;
+      saveBusy = true;
+      try {
+        await flushUserfs();
+        await slotSnapshot(activeSaveId);
+        const slots = await slotList();
+        const slot = { id: newSlotId(), name: t('saves.namePrefix', slots.length + 1), createdAt: Date.now(), updatedAt: Date.now(), files: slotDirEntries() };
+        await slotPut(slot);
+        await userfsWriteAll(slot.files);
+        writeActiveSaveId(slot.id);
+        setSavesMessage(t('saves.created', slot.name), true);
+        setTimeout(() => location.reload(), 400);
+      } catch (err) {
+        saveBusy = false;
+        setSavesMessage(t('saves.opFail') + err.message);
+        renderSaveSlots();
+      }
+    }
+    async function slotCopyActive() {
+      if (saveBusy) return;
+      saveBusy = true;
+      try {
+        await flushUserfs();
+        await slotSnapshot(activeSaveId);
+        const slots = await slotList();
+        const current = slots.find((item) => item.id === activeSaveId);
+        const slot = {
+          id: newSlotId(),
+          name: t('saves.namePrefix', slots.length + 1),
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+          files: (current && current.files ? current.files : []).map((f) => ({ ...f })),
+        };
+        await slotPut(slot);
+        saveBusy = false;
+        setSavesMessage(t('saves.copied', slot.name), true);
+        renderSaveSlots();
+      } catch (err) {
+        saveBusy = false;
+        setSavesMessage(t('saves.opFail') + err.message);
+        renderSaveSlots();
+      }
+    }
+    async function slotRename(id) {
+      if (saveBusy) return;
+      const slots = await slotList();
+      const slot = slots.find((item) => item.id === id);
+      if (!slot) return;
+      let name = null;
+      try { name = window.prompt(t('saves.namePrompt'), slot.name || ''); } catch (err) {}
+      if (name === null) return;
+      name = String(name).trim().slice(0, 60);
+      if (!name) return;
+      slot.name = name;
+      await slotPut(slot);
+      setSavesMessage(t('saves.renamed', slot.name), true);
+      renderSaveSlots();
+    }
+    async function slotRemove(id) {
+      if (saveBusy) return;
+      const slots = await slotList();
+      const slot = slots.find((item) => item.id === id);
+      if (!slot) return;
+      let yes = true;
+      try { yes = window.confirm(t('saves.confirmDelete', slot.name || '')); } catch (err) {}
+      if (!yes) return;
+      saveBusy = true;
+      try {
+        await slotDelete(id);
+        if (id === activeSaveId) {
+          writeActiveSaveId(null);
+          await userfsWriteAll([]);
+          setSavesMessage(t('saves.deleted', slot.name || id), true);
+          setTimeout(() => location.reload(), 400);
+          return;
+        }
+        saveBusy = false;
+        setSavesMessage(t('saves.deleted', slot.name || id), true);
+        renderSaveSlots();
+      } catch (err) {
+        saveBusy = false;
+        setSavesMessage(t('saves.opFail') + err.message);
+        renderSaveSlots();
+      }
+    }
+    async function slotExport(id) {
+      if (saveBusy) return;
+      if (!id) { setSavesMessage(t('saves.noActive')); return; }
+      saveBusy = true;
+      try {
+        await flushUserfs();
+        await slotSnapshot(id);
+        const slots = await slotList();
+        const slot = slots.find((item) => item.id === id);
+        if (!slot) { saveBusy = false; return; }
+        const files = [];
+        for (const entry of slot.files || []) {
+          const name = String(entry.key || '').split('/').pop();
+          if (!name || !name.startsWith('g2_') || !entry.contents) continue;
+          files.push({ name, bytes: entry.contents instanceof Uint8Array ? entry.contents : new Uint8Array(entry.contents) });
+        }
+        if (!files.length) {
+          saveBusy = false;
+          setSavesMessage(t('saves.noFiles'));
+          renderSaveSlots();
+          return;
+        }
+        const stamp = new Date();
+        const manifest = { game: 'MahouEscape', exportedAt: stamp.toISOString(), files: files.map((f) => f.name) };
+        files.push({ name: 'manifest.json', bytes: new TextEncoder().encode(JSON.stringify(manifest, null, 2)) });
+        const pad = (value) => String(value).padStart(2, '0');
+        const safe = String(slot.name || 'save').replace(/[\\/:*?"<>|]+/g, '_').slice(0, 40);
+        const fname = `mahouescape-${safe}-${stamp.getFullYear()}${pad(stamp.getMonth() + 1)}${pad(stamp.getDate())}-${pad(stamp.getHours())}${pad(stamp.getMinutes())}${pad(stamp.getSeconds())}.zip`;
+        downloadBlob(makeZip(files, stamp), fname);
+        saveBusy = false;
+        setSavesMessage(t('saves.exported', slot.name || id), true);
+        renderSaveSlots();
+      } catch (err) {
+        saveBusy = false;
+        setSavesMessage(t('saves.opFail') + err.message);
+        renderSaveSlots();
+      }
+    }
+    async function slotImportFile(file) {
+      if (!file || saveBusy) return;
+      saveBusy = true;
+      setSavesMessage(t('saves.importing'));
+      try {
+        const entries = await readSaveZip(await file.arrayBuffer());
+        const manifestEntry = entries.find((entry) => entry.name.split('/').pop() === 'manifest.json');
+        if (manifestEntry) {
+          let manifest = null;
+          try { manifest = JSON.parse(new TextDecoder().decode(manifestEntry.bytes)); } catch (err) {}
+          if (manifest && manifest.game && manifest.game !== 'MahouEscape') throw new Error(t('err.notBackup'));
+        }
+        const saves = entries.filter((entry) => entry.name.split('/').pop().startsWith('g2_'));
+        if (!saves.length) throw new Error(t('err.noSavesZIP'));
+        let baseDir = '';
+        try {
+          const current = await userfsReadAll();
+          const display = current.find((entry) => String(entry.key).endsWith('/display.cfg'));
+          if (display) baseDir = String(display.key).slice(0, -'/display.cfg'.length);
+        } catch (err) {}
+        if (!baseDir) baseDir = DEFAULT_SAVE_DIR;
+        const target = [];
+        for (const dir of ['/userfs/godot', '/userfs/godot/app_userdata', baseDir]) {
+          target.push({ key: dir, mode: 16893, timestamp: Date.now() });
+        }
+        for (const entry of saves) {
+          const name = entry.name.split('/').pop();
+          target.push({ key: baseDir + '/' + name, mode: 33206, timestamp: Date.now(), contents: entry.bytes });
+        }
+        await flushUserfs();
+        await slotSnapshot(activeSaveId);
+        const slots = await slotList();
+        const base = String(file.name || 'import').replace(/\.zip$/i, '').replace(/[\\/:*?"<>|]+/g, '_').slice(0, 40) || t('saves.namePrefix', slots.length + 1);
+        const slot = { id: newSlotId(), name: base, createdAt: Date.now(), updatedAt: Date.now(), files: target };
+        await slotPut(slot);
+        await userfsWriteAll(target);
+        writeActiveSaveId(slot.id);
+        setSavesMessage(t('saves.imported', slot.name), true);
+        setTimeout(() => location.reload(), 400);
+      } catch (err) {
+        saveBusy = false;
+        setSavesMessage(t('saves.importFail') + err.message);
+        renderSaveSlots();
+      }
+    }
+    function setSavesMessage(text, ok = false) {
+      const el = document.getElementById('saves-message');
+      if (!el) return;
+      el.textContent = text || '';
+      el.className = ok ? 'ok' : '';
+    }
+    function formatSlotTime(ts) {
+      if (!ts) return '';
+      try { return new Date(ts).toLocaleString(); } catch (err) { return ''; }
+    }
+    async function renderSaveSlots() {
+      const list = document.getElementById('saves-list');
+      if (!list) return;
+      let slots = [];
+      try { slots = await slotEnsureActive(); } catch (err) { setSavesMessage(t('saves.loadFail') + err.message); }
+      slots.sort((a, b) => ((b.updatedAt || 0) - (a.updatedAt || 0)));
+      list.innerHTML = '';
+      for (const slot of slots) {
+        const card = document.createElement('section');
+        card.className = 'pack-card' + (slot.id === activeSaveId ? ' current' : '');
+        const head = document.createElement('div'); head.className = 'pack-head';
+        const name = document.createElement('div'); name.className = 'pack-name';
+        name.textContent = (slot.name || slot.id) + (slot.id === activeSaveId ? ' · ' + t('saves.activeTag') : '');
+        const meta = document.createElement('div'); meta.className = 'pack-size';
+        meta.textContent = t('saves.meta', slotGameFileCount(slot), formatSlotTime(slot.updatedAt));
+        head.appendChild(name); head.appendChild(meta);
+        const actions = document.createElement('div'); actions.className = 'pack-actions';
+        const addButton = (key, cls, handler) => {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = cls; b.textContent = t(key);
+          b.addEventListener('click', () => { if (!saveBusy) handler(); });
+          actions.appendChild(b);
+        };
+        if (slot.id !== activeSaveId) addButton('saves.switch', 'primary', () => slotSwitch(slot.id));
+        addButton('saves.rename', 'ghost', () => slotRename(slot.id));
+        addButton('saves.exportOne', 'ghost', () => slotExport(slot.id));
+        addButton('saves.delete', 'ghost danger', () => slotRemove(slot.id));
+        card.appendChild(head); card.appendChild(actions);
+        list.appendChild(card);
+      }
+    }
+    function openSavesModal() {
+      const modal = document.getElementById('saves-modal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      setSavesMessage('');
+      renderSaveSlots();
+    }
+    function closeSavesModal() {
+      const modal = document.getElementById('saves-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      refreshPackModal();
+    }
+    (function initSaveManager() {
+      const modal = document.getElementById('saves-modal');
+      const closeButton = document.getElementById('saves-close');
+      if (closeButton) closeButton.addEventListener('click', closeSavesModal);
+      if (modal) modal.addEventListener('click', (event) => { if (event.target === modal) closeSavesModal(); });
+      const map = {
+        'saves-new': slotCreateEmpty,
+        'saves-copy': slotCopyActive,
+        'saves-export': () => slotExport(activeSaveId),
+        'saves-import': () => { if (!saveBusy) saveFileInput.click(); },
+      };
+      for (const id of Object.keys(map)) {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('click', () => { if (!saveBusy) map[id](); });
+      }
+      window.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          closeSavesModal();
+        }
+      }, true);
+    })();
+
     function openPackModal(required) {
       packModalRequired = required;
-      settingsTitle.textContent = required ? '选择资源包' : '设置';
-      settingsLead.textContent = required
-        ? '首次使用需要先下载或导入一个资源包'
-        : '已下载的资源包和引擎核心会保留在浏览器中，切换版本无需重新下载';
+      applyModalChrome();
       settingsClose.hidden = required;
       settingsModal.classList.remove('hidden');
+      fabState.modalOpen = true;
+      syncFabVisibility();
       setPackMessage('');
       packProgressBox.classList.add('hidden');
       refreshPackModal();
+      checkPackUpdates().then(() => refreshPackModal());
     }
 
     function closePackModal() {
       if (packModalRequired) return;
       settingsModal.classList.add('hidden');
+      fabState.modalOpen = false;
+      syncFabVisibility();
       canvas.focus();
     }
 
     window.openMahoVersionSettings = () => openPackModal(false);
+    (function initPackUpdateBar() {
+      const now = document.getElementById('pack-update-now');
+      const later = document.getElementById('pack-update-later');
+      if (now) now.addEventListener('click', () => { updatePackFromBar(); });
+      if (later) later.addEventListener('click', () => {
+        const bar = document.getElementById('pack-update-bar');
+        if (bar) bar.classList.add('hidden');
+      });
+    })();
+    const shellFab = document.getElementById('shell-fab');
+    const shellFabHide = document.getElementById('shell-fab-hide');
+    const shellFabDot = document.getElementById('shell-fab-dot');
+    const FAB_POS_KEY = 'mahouescape_fab_pos';
+    const FAB_OPACITY_KEY = 'mahouescape_fab_opacity';
+    const FAB_HIDDEN_KEY = 'mahouescape_fab_hidden';
+    const fabState = { x: null, y: null, opacity: 0.88, hidden: false, modalOpen: false, hideBtnShown: false };
+    try {
+      const savedPos = JSON.parse(localStorage.getItem(FAB_POS_KEY) || 'null');
+      if (savedPos && typeof savedPos.x === 'number' && typeof savedPos.y === 'number') { fabState.x = savedPos.x; fabState.y = savedPos.y; }
+      const savedOpacity = Number(localStorage.getItem(FAB_OPACITY_KEY));
+      if (Number.isFinite(savedOpacity) && savedOpacity >= 0.3 && savedOpacity <= 1) fabState.opacity = savedOpacity;
+      fabState.hidden = localStorage.getItem(FAB_HIDDEN_KEY) === '1';
+    } catch (err) { console.warn('读取悬浮按钮设置失败', err); }
+
+    function applyFabStyle() {
+      if (!shellFab) return;
+      const size = 40;
+      const maxX = Math.max(0, window.innerWidth - size);
+      const maxY = Math.max(0, window.innerHeight - size);
+      if (fabState.x !== null) fabState.x = Math.min(Math.max(0, fabState.x), maxX);
+      if (fabState.y !== null) fabState.y = Math.min(Math.max(0, fabState.y), maxY);
+      if (fabState.x === null) {
+        shellFab.style.left = ''; shellFab.style.top = '';
+      } else {
+        shellFab.style.left = fabState.x + 'px'; shellFab.style.top = fabState.y + 'px';
+        shellFab.style.right = 'auto';
+      }
+      shellFab.style.setProperty('--fab-opacity', String(fabState.opacity));
+      const label = document.getElementById('fab-opacity-label');
+      if (label) label.textContent = t('appearance.opacity', Math.round(fabState.opacity * 100));
+      const slider = document.getElementById('fab-opacity');
+      if (slider && document.activeElement !== slider) slider.value = String(Math.round(fabState.opacity * 100));
+      const showCheck = document.getElementById('fab-visible');
+      if (showCheck && document.activeElement !== showCheck) showCheck.checked = !fabState.hidden;
+      if (shellFabDot) {
+        const dot = 16;
+        const right = window.innerWidth - dot - 14;
+        shellFabDot.style.left = (fabState.x === null ? right : Math.min(fabState.x + 12, right)) + 'px';
+        shellFabDot.style.top = (fabState.y === null ? 14 : Math.min(fabState.y + 12, window.innerHeight - dot - 4)) + 'px';
+      }
+      if (shellFabHide && shellFabHide.hidden === false) {
+        const rect = shellFab.getBoundingClientRect();
+        shellFabHide.style.left = (rect.left + 26) + 'px';
+        shellFabHide.style.top = (rect.top - 6) + 'px';
+      }
+    }
+
+    function syncFabVisibility() {
+      if (!shellFab) return;
+      const show = !fabState.modalOpen && !fabState.hidden;
+      shellFab.hidden = !show;
+      if (shellFabHide) {
+        shellFabHide.hidden = !show;
+        if (show) {
+          const rect = shellFab.getBoundingClientRect();
+          shellFabHide.style.left = (rect.left + 26) + 'px';
+          shellFabHide.style.top = (rect.top - 6) + 'px';
+        }
+      }
+      if (shellFabDot) shellFabDot.hidden = !(fabState.hidden && !fabState.modalOpen);
+      applyFabStyle();
+    }
+
+    function setFabHidden(hidden) {
+      fabState.hidden = !!hidden;
+      try { localStorage.setItem(FAB_HIDDEN_KEY, fabState.hidden ? '1' : '0'); } catch (err) {}
+      syncFabVisibility();
+    }
+
+    (function initShellFab() {
+      if (!shellFab) return;
+      let drag = null;
+
+      function onMove(event) {
+        if (!drag || event.pointerId !== drag.id) return;
+        const dx = event.clientX - drag.startX;
+        const dy = event.clientY - drag.startY;
+        if (!drag.moved && Math.hypot(dx, dy) < 5) return;
+        drag.moved = true;
+        fabState.x = drag.originX + dx;
+        fabState.y = drag.originY + dy;
+        applyFabStyle();
+      }
+
+      function onUp(event) {
+        if (!drag || event.pointerId !== drag.id) return;
+        window.removeEventListener('pointermove', onMove, true);
+        window.removeEventListener('pointerup', onUp, true);
+        window.removeEventListener('pointercancel', onUp, true);
+        shellFab.classList.remove('dragging');
+        const moved = drag.moved;
+        drag = null;
+        if (moved) {
+          try { localStorage.setItem(FAB_POS_KEY, JSON.stringify({ x: fabState.x, y: fabState.y })); } catch (err) {}
+        } else if (typeof window.openMahoVersionSettings === 'function') {
+          window.openMahoVersionSettings();
+        }
+      }
+
+      shellFab.addEventListener('pointerdown', (event) => {
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        if (drag) {
+          window.removeEventListener('pointermove', onMove, true);
+          window.removeEventListener('pointerup', onUp, true);
+          window.removeEventListener('pointercancel', onUp, true);
+        }
+        const rect = shellFab.getBoundingClientRect();
+        drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, originX: rect.left, originY: rect.top, moved: false };
+        window.addEventListener('pointermove', onMove, true);
+        window.addEventListener('pointerup', onUp, true);
+        window.addEventListener('pointercancel', onUp, true);
+        shellFab.classList.add('dragging');
+        event.preventDefault();
+      });
+      if (shellFabHide) shellFabHide.addEventListener('click', (event) => { event.stopPropagation(); setFabHidden(true); });
+      if (shellFabDot) shellFabDot.addEventListener('click', () => {
+        setFabHidden(false);
+        if (typeof window.openMahoVersionSettings === 'function') window.openMahoVersionSettings();
+      });
+      const showCheck = document.getElementById('fab-visible');
+      if (showCheck) showCheck.addEventListener('change', () => setFabHidden(!showCheck.checked));
+      const slider = document.getElementById('fab-opacity');
+      if (slider) {
+        slider.addEventListener('input', () => {
+          const v = Number(slider.value);
+          if (Number.isFinite(v)) { fabState.opacity = Math.min(1, Math.max(0.3, v / 100)); applyFabStyle(); }
+        });
+        slider.addEventListener('change', () => {
+          try { localStorage.setItem(FAB_OPACITY_KEY, String(fabState.opacity)); } catch (err) {}
+        });
+      }
+      window.addEventListener('resize', applyFabStyle);
+      syncFabVisibility();
+    })();
     window.setMahoCheatAvailable = (available) => {
       cheatSettingsAvailable = available === true;
       openCheatSettingsButton.hidden = !cheatSettingsAvailable;
@@ -691,7 +1786,7 @@
       if (!packManifestPromise) {
         packManifestPromise = fetch('packs/packs.json', { cache: 'no-store' })
           .then((response) => {
-            if (!response.ok) throw new Error(`资源包清单 HTTP ${response.status}`);
+            if (!response.ok) throw new Error(t('err.manifestHttp', response.status));
             return response.json();
           })
           .catch((err) => {
@@ -708,16 +1803,69 @@
       return Array.from(new Uint8Array(digest), (value) => value.toString(16).padStart(2, '0')).join('');
     }
 
+    let packUpdates = {};
+
+    async function checkPackUpdates() {
+      packManifestPromise = null;
+      let manifest;
+      try { manifest = await getPackManifest(); } catch (err) { return null; }
+      const findings = {};
+      for (const id of PRESET_PACK_IDS) {
+        const info = manifest.packs && manifest.packs[id];
+        if (!info || !info.sha256) continue;
+        let rec = null;
+        try { rec = await getPack(id); } catch (err) {}
+        if (rec && rec.version && rec.version !== info.sha256) findings[id] = { rec, info };
+      }
+      packUpdates = findings;
+      return findings;
+    }
+
+    function showPackUpdateBar(findings) {
+      const bar = document.getElementById('pack-update-bar');
+      if (!bar) return;
+      const ids = Object.keys(findings || {});
+      if (!ids.length) { bar.classList.add('hidden'); return; }
+      const text = document.getElementById('pack-update-text');
+      if (text) text.textContent = t('update.text', ids.map((id) => packLabel(id)).join(', '));
+      bar.dataset.ids = ids.join(',');
+      bar.classList.remove('hidden');
+    }
+
+    async function autoCheckPackUpdates() {
+      const findings = await checkPackUpdates();
+      showPackUpdateBar(findings);
+      if (!settingsModal.classList.contains('hidden')) refreshPackModal();
+    }
+
+    async function updatePackFromBar() {
+      const bar = document.getElementById('pack-update-bar');
+      const ids = (bar && bar.dataset.ids ? bar.dataset.ids.split(',') : []).filter(Boolean);
+      const id = ids[0] || 'original';
+      if (packBusy) return;
+      packBusy = true;
+      setPackMessage('');
+      try {
+        await downloadAndStorePack(id, true);
+        setPackMessage(t('msg.updateDone'), true);
+        location.reload();
+      } catch (err) {
+        packBusy = false;
+        setPackMessage(t('msg.updateFail') + err.message);
+        refreshPackModal();
+      }
+    }
+
     async function downloadAndStorePack(id, select = true) {
       const meta = PACKS[id];
-      if (!meta) throw new Error('资源包不存在');
+      if (!meta) throw new Error(t('err.packNotFound'));
       const manifest = await getPackManifest();
       const info = manifest.packs && manifest.packs[id];
       if (!info || !Array.isArray(info.parts) || !info.parts.length) {
-        throw new Error('资源包清单无效');
+        throw new Error(t('err.manifestInvalid'));
       }
       setPackMessage('');
-      showPackProgress(0, info.size, `正在下载 ${meta.label}资源包…`);
+      showPackProgress(0, info.size, t('msg.downloadingPack', packLabel(id)));
       const partBlobs = new Array(info.parts.length);
       let cursor = 0;
       let completed = 0;
@@ -727,21 +1875,21 @@
           const index = cursor++;
           if (index >= info.parts.length) return;
           const part = info.parts[index];
-          const response = await fetch(part.file, { cache: 'no-store' });
+          const response = await fetch(resolvePackUrl(part.file), { cache: 'no-store' });
           if (!response.ok) throw new Error(`${part.file}：HTTP ${response.status}`);
           const partBlob = await response.blob();
-          if (partBlob.size !== part.size) throw new Error(`${part.file} 大小不一致`);
+          if (partBlob.size !== part.size) throw new Error(t('err.partSize', part.file));
           const digest = await sha256Hex(await partBlob.arrayBuffer());
-          if (digest && digest !== part.sha256) throw new Error(`${part.file} 校验失败`);
+          if (digest && digest !== part.sha256) throw new Error(t('err.partSha', part.file));
           partBlobs[index] = partBlob;
           loaded += partBlob.size;
           completed += 1;
-          showPackProgress(loaded, info.size, `正在下载 ${meta.label}资源包 · ${completed} / ${info.parts.length} 片 · ${formatMiB(loaded)} / ${formatMiB(info.size)} MiB`);
+          showPackProgress(loaded, info.size, t('msg.downloadingPackN', packLabel(id), completed, info.parts.length, formatMiB(loaded), formatMiB(info.size)));
         }
       }
       await Promise.all(Array.from({ length: Math.min(3, info.parts.length) }, () => worker()));
       const blob = new Blob(partBlobs, { type: 'application/octet-stream' });
-      if (blob.size !== info.size) throw new Error('合并后的资源包大小不一致');
+      if (blob.size !== info.size) throw new Error(t('err.mergedSize'));
       await putPack({ id, blob, fileName: meta.file, size: blob.size, imported: false, storedAt: Date.now(), version: info.sha256 });
       if (select) {
         selectedVariant = id;
@@ -760,7 +1908,7 @@
       }
       let rec = null;
       try { rec = await getPack(id); } catch (err) {}
-      if (rec) {
+      if (rec && !packUpdates[id]) {
         try { localStorage.setItem(STORAGE_KEY, id); } catch (err) {}
         location.reload();
         return;
@@ -769,11 +1917,11 @@
       refreshPackModal();
       try {
         await downloadAndStorePack(id);
-        setPackMessage('下载完成，正在启动…', true);
+        setPackMessage(t('msg.packDoneStart'), true);
         location.reload();
       } catch (err) {
         packBusy = false;
-        setPackMessage('下载失败：' + err.message);
+        setPackMessage(t('msg.downloadFail') + err.message);
         refreshPackModal();
       }
     }
@@ -783,19 +1931,40 @@
       if (!file) return;
       packBusy = true;
       setPackMessage('');
-      showPackProgress(0, file.size, `正在读取 ${file.name}…`);
+      showPackProgress(0, file.size, t('msg.importingFile', file.name));
       try {
         const head = new Uint8Array(await file.slice(0, 4).arrayBuffer());
         const magic = String.fromCharCode(...head);
-        if (magic !== 'GDPC') throw new Error('不是 Godot PCK 资源包');
+        if (magic !== 'GDPC') throw new Error(t('err.notPck'));
+        let matchedId = null;
+        let matchedSha = null;
+        try {
+          const manifest = await getPackManifest();
+          const digest = await sha256Hex(await file.arrayBuffer());
+          if (digest && manifest && manifest.packs) {
+            for (const id of PRESET_PACK_IDS) {
+              const info = manifest.packs[id];
+              if (info && info.sha256 === digest) { matchedId = id; matchedSha = info.sha256; break; }
+            }
+          }
+        } catch (err) {}
+        if (matchedId) {
+          try { await removePack('imported'); } catch (err) {}
+          await putPack({ id: matchedId, blob: file, fileName: PACKS[matchedId].file, size: file.size, imported: false, storedAt: Date.now(), version: matchedSha });
+          selectedVariant = matchedId;
+          try { localStorage.setItem(STORAGE_KEY, matchedId); } catch (err) {}
+          setPackMessage(t('msg.importRecognized', packLabel(matchedId)), true);
+          location.reload();
+          return;
+        }
         await putPack({ id: 'imported', blob: file, fileName: file.name, size: file.size, imported: true, storedAt: Date.now() });
         selectedVariant = 'imported';
         try { localStorage.setItem(STORAGE_KEY, 'imported'); } catch (err) {}
-        setPackMessage('导入完成，正在启动…', true);
+        setPackMessage(t('msg.importDone'), true);
         location.reload();
       } catch (err) {
         packBusy = false;
-        setPackMessage('导入失败：' + err.message);
+        setPackMessage(t('msg.importFail') + err.message);
         packProgressBox.classList.add('hidden');
         refreshPackModal();
       }
@@ -822,11 +1991,11 @@
           await downloadAndStorePack(id, false);
           rec = await getPack(id);
         }
-        if (!rec) throw new Error('资源包不存在');
+        if (!rec) throw new Error(t('err.packNotFound'));
         downloadBlob(rec.blob, meta.file, 600000);
-        setPackMessage(`已开始保存 ${meta.label}资源包。`, true);
+        setPackMessage(t('msg.savingPack', packLabel(id)), true);
       } catch (err) {
-        setPackMessage('保存资源包失败：' + err.message);
+        setPackMessage(t('msg.saveFail') + err.message);
       }
       packBusy = false;
       refreshPackModal();
@@ -1000,23 +2169,23 @@
       if (packBusy || !file) return;
       packBusy = true;
       refreshPackModal();
-      setPackMessage('正在导入存档…');
+      setPackMessage(t('msg.importingSaves'));
       try {
-        if (!window.mahoEngine) throw new Error('请先启动游戏，再导入存档');
+        if (!window.mahoEngine) throw new Error(t('err.startFirst'));
         const entries = await readSaveZip(await file.arrayBuffer());
         const manifestEntry = entries.find((entry) => entry.name.split('/').pop() === 'manifest.json');
         if (manifestEntry) {
           try {
             const manifest = JSON.parse(new TextDecoder().decode(manifestEntry.bytes));
             if (manifest && manifest.game && manifest.game !== 'MahouEscape') {
-              throw new Error('不是 MahouEscape 存档备份');
+              throw new Error(t('err.notBackup'));
             }
           } catch (err) {
             if (String(err.message).includes('MahouEscape')) throw err;
           }
         }
         const saves = entries.filter((entry) => entry.name.split('/').pop().startsWith('g2_'));
-        if (!saves.length) throw new Error('ZIP 中没有找到存档文件');
+        if (!saves.length) throw new Error(t('err.noSavesZIP'));
         const db = await new Promise((resolve, reject) => {
           const request = indexedDB.open('/userfs');
           request.onsuccess = () => resolve(request.result);
@@ -1024,7 +2193,7 @@
         });
         if (!db.objectStoreNames.contains('FILE_DATA')) {
           db.close();
-          throw new Error('当前浏览器没有游戏存档目录，请先进入游戏');
+          throw new Error(t('err.noSaveDir'));
         }
         const keys = await new Promise((resolve, reject) => {
           const request = db.transaction('FILE_DATA', 'readonly').objectStore('FILE_DATA').getAllKeys();
@@ -1059,11 +2228,11 @@
           tx.onabort = () => reject(tx.error || new Error('写入存档失败'));
         });
         db.close();
-        setPackMessage(`已导入 ${saves.length} 个存档文件，正在重新加载…`, true);
+        setPackMessage(t('msg.saveImported', saves.length), true);
         setTimeout(() => location.reload(), 400);
       } catch (err) {
         packBusy = false;
-        setPackMessage('导入存档失败：' + err.message);
+        setPackMessage(t('msg.saveImportFail') + err.message);
         await refreshPackModal();
       }
     }
@@ -1103,7 +2272,7 @@
         await flushUserfs();
         const files = await readGodotUserFiles();
         if (!files.length) {
-          setPackMessage('没有找到可导出的存档文件');
+          setPackMessage(t('msg.noSaves'));
           return;
         }
         const manifest = {
@@ -1115,9 +2284,9 @@
         const pad = (value) => String(value).padStart(2, '0');
         const name = `mahouescape-save-backup-${stamp.getFullYear()}${pad(stamp.getMonth() + 1)}${pad(stamp.getDate())}-${pad(stamp.getHours())}${pad(stamp.getMinutes())}${pad(stamp.getSeconds())}.zip`;
         downloadBlob(makeZip(files, stamp), name);
-        setPackMessage(`已导出 ${files.length - 1} 个存档文件。`, true);
+        setPackMessage(t('msg.exported', files.length - 1), true);
       } catch (err) {
-        setPackMessage('导出存档失败：' + err.message);
+        setPackMessage(t('msg.exportFail') + err.message);
       }
     }
 
@@ -1127,9 +2296,9 @@
       refreshPackModal();
       try {
         await removePack(id);
-        setPackMessage(`${PACKS[id].label}缓存已移除`);
+        setPackMessage(t('msg.packRemoved', packLabel(id)));
       } catch (err) {
-        setPackMessage('移除失败：' + err.message);
+        setPackMessage(t('msg.removeFail') + err.message);
       }
       packBusy = false;
       refreshPackModal();
@@ -1156,12 +2325,11 @@
       engineFileInput.value = '';
       handleEngineImport(file);
     });
-    exportSavesButton.addEventListener('click', exportSaves);
-    importSavesButton.addEventListener('click', () => saveFileInput.click());
+    if (openSavesButton) openSavesButton.addEventListener('click', openSavesModal);
     saveFileInput.addEventListener('change', () => {
       const file = saveFileInput.files && saveFileInput.files[0];
       saveFileInput.value = '';
-      handleSaveImport(file);
+      slotImportFile(file);
     });
     fileInput.addEventListener('change', () => {
       const file = fileInput.files && fileInput.files[0];
@@ -1191,7 +2359,7 @@
       console.error(err);
       setStatusMode('notice');
       const message = err instanceof Error ? err.message : String(err);
-      statusNotice.textContent = `加载失败\n${message}\n\n可以在标题界面点击“设置”，重新选择或导入资源包`;
+      statusNotice.textContent = t('status.loadFail', message);
     }
 
     async function startCachedPack(record) {
@@ -1200,7 +2368,7 @@
       statusNotice.textContent = '';
       statusProgress.removeAttribute('value');
       statusProgress.removeAttribute('max');
-      statusMeta.textContent = `正在启动 ${record.fileName || '游戏资源包'}…`;
+      statusMeta.textContent = t('msg.starting', record.fileName || t('label.gamePack'));
       try {
         const buffer = await record.blob.arrayBuffer();
         const engine = new Engine({
@@ -1228,11 +2396,23 @@
       } catch (err) {
         showStatusError(err);
         openPackModal(true);
-        setPackMessage('启动失败：' + err.message);
+        setPackMessage(t('msg.startFail') + err.message);
       }
     }
 
+    async function migratePackFileNames() {
+      try {
+        const rec = await getPack('original');
+        if (rec && rec.fileName === 'original.pck') {
+          rec.fileName = 'default.pck';
+          await putPack(rec);
+        }
+      } catch (err) {}
+    }
+
     async function boot() {
+      void migratePackFileNames();
+      void autoCheckPackUpdates();
       if (selectedVariant) {
         let record = null;
         try { record = await getPack(selectedVariant); } catch (err) {}
@@ -1321,6 +2501,14 @@
       });
     }
 
+    (function initShellLang() {
+      const select = document.getElementById('shell-lang');
+      if (!select) return;
+      select.value = shellLang;
+      select.addEventListener('change', () => setShellLang(select.value));
+    })();
+    applyI18n();
+    initPackSources();
     installEngineWasmCache();
     setupIosGuide(boot);
   </script>
