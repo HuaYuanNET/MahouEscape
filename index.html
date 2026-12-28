@@ -1075,8 +1075,7 @@
     }
 
     async function downloadEngineShards(withProgress = false) {
-      const manifest = await getPackManifest();
-      const info = manifest && manifest.engine;
+      const info = await getEngineManifest();
       if (!info || !Array.isArray(info.parts) || !info.parts.length) {
         throw new Error(t('err.manifestInvalid'));
       }
@@ -1955,6 +1954,22 @@
           });
       }
       return packManifestPromise;
+    }
+
+    let engineManifestPromise = null;
+    function getEngineManifest() {
+      if (!engineManifestPromise) {
+        engineManifestPromise = fetch('engine/engine.json', { cache: 'no-store' })
+          .then((response) => {
+            if (!response.ok) throw new Error(t('err.manifestHttp', response.status));
+            return response.json();
+          })
+          .catch((err) => {
+            engineManifestPromise = null;
+            throw err;
+          });
+      }
+      return engineManifestPromise;
     }
 
     async function sha256Hex(buffer) {
