@@ -319,6 +319,7 @@
         <button id="open-saves" class="subtle" type="button" data-i18n="btn.saves">存档操作</button>
         <button id="open-cheat-settings" class="subtle" type="button" data-i18n="btn.cheat" hidden>作弊设置</button>
         <span class="spacer"></span>
+        <button id="toggle-fullscreen" type="button">全屏</button>
         <button id="settings-close" type="button" data-i18n="btn.close">关闭</button>
       </div>
       <div class="settings-foot" data-i18n="foot.text">下载的资源包由 @HuaYuanNET 基于互联网传播素材整理和二次创作，完全免费提供，仅供学习交流使用</div>
@@ -741,6 +742,46 @@
     Object.assign(I18N.zh, {"pack.status.partial": "未下载 · 已有 {0}/{1} 片（可继续下载）", "msg.resumeParts": "续传 {0} 片", "msg.resumeHint": "（已下载的分片已保存，再次点击可断点继续）"});
     Object.assign(I18N.en, {"pack.status.partial": "Not downloaded · {0}/{1} parts cached (resumable)", "msg.resumeParts": "resuming {0} parts", "msg.resumeHint": " (downloaded parts are kept — click again to continue)"});
     Object.assign(I18N.ja, {"pack.status.partial": "未ダウンロード · {0}/{1} パート保存済み（再開可能）", "msg.resumeParts": "{0} パートから再開", "msg.resumeHint": "（取得済みのパートは保存されています。もう一度押すと続きから再開します）"});
+    Object.assign(I18N.zh, {"btn.fullscreen": "全屏", "btn.exitFullscreen": "退出全屏"});
+    Object.assign(I18N.en, {"btn.fullscreen": "Fullscreen", "btn.exitFullscreen": "Exit fullscreen"});
+    Object.assign(I18N.ja, {"btn.fullscreen": "全画面", "btn.exitFullscreen": "全画面を解除"});
+    function syncFullscreenButton() {
+      const btn = document.getElementById('toggle-fullscreen');
+      if (!btn) return;
+      const on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      btn.textContent = on ? t('btn.exitFullscreen') : t('btn.fullscreen');
+    }
+    async function toggleShellFullscreen() {
+      try {
+        if (document.fullscreenElement || document.webkitFullscreenElement) {
+          if (document.exitFullscreen) await document.exitFullscreen();
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          return;
+        }
+        const root = document.documentElement;
+        const request = root.requestFullscreen || root.webkitRequestFullscreen;
+        if (!request) return;
+        await request.call(root);
+      } catch (err) {}
+    }
+    (function initFullscreenButton() {
+      const btn = document.getElementById('toggle-fullscreen');
+      if (!btn) return;
+      const root = document.documentElement;
+      if (!root.requestFullscreen && !root.webkitRequestFullscreen) {
+        btn.hidden = true;
+        return;
+      }
+      btn.addEventListener('click', () => {
+        void toggleShellFullscreen().then(() => {
+          syncFullscreenButton();
+          canvas.focus();
+        });
+      });
+      document.addEventListener('fullscreenchange', syncFullscreenButton);
+      document.addEventListener('webkitfullscreenchange', syncFullscreenButton);
+    })();
+
     function readShellLang() {
       try {
         const v = localStorage.getItem(LANG_KEY);
@@ -767,6 +808,7 @@
       shellLang = lang;
       try { localStorage.setItem(LANG_KEY, lang); } catch (err) {}
       applyI18n();
+      syncFullscreenButton();
       applyModalChrome();
       refreshPackModal();
       refreshEngineCacheStatus();
@@ -2739,6 +2781,7 @@
       select.addEventListener('change', () => setShellLang(select.value));
     })();
     applyI18n();
+    syncFullscreenButton();
     initPackSources();
     installEngineWasmCache();
     setupIosGuide(boot);
