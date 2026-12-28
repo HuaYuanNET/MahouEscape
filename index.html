@@ -272,6 +272,16 @@
           </div>
         </section>
 
+        <section class="pack-card" id="shell-experiments">
+          <div class="pack-head">
+            <div class="pack-name"><span data-i18n="exp.name">实验性功能</span> <span class="pack-badge" data-i18n="exp.badge">实验</span></div>
+          </div>
+          <div class="pack-actions fab-row">
+            <label class="fab-check"><input id="dl-multi-source" type="checkbox"> <span data-i18n="exp.multiSource">多线路并发下载</span></label>
+          </div>
+          <div class="pack-hint" data-i18n="exp.multiSourceHint">同时从本站 / CDN / GitHub Raw 等多个下载源并发拉取分片，失败自动换源重试；速度可能更快，但更容易出错</div>
+        </section>
+
         <section class="pack-card" data-pack="imported" id="imported-card" hidden>
           <div class="pack-head">
             <div class="pack-name" data-i18n="pack.imported.label">本地资源包</div>
@@ -725,6 +735,12 @@
     Object.assign(I18N.zh, {"btn.saves": "存档操作", "saves.title": "存档操作", "saves.lead": "每个「全局存档」包含游戏内的多个独立存档；切换会整包替换当前存档并重启游戏", "saves.new": "新建空白存档", "saves.copy": "复制当前存档", "saves.export": "导出当前存档", "saves.import": "导入存档文件", "saves.switch": "切换", "saves.rename": "重命名", "saves.delete": "删除", "saves.exportOne": "导出", "saves.activeTag": "当前", "saves.meta": "{0} 个游戏存档 · {1}", "saves.namePrefix": "存档 {0}", "saves.namePrompt": "输入全局存档名称", "saves.confirmDelete": "删除全局存档「{0}」？里面所有游戏内存档都会一起删除", "saves.created": "已新建全局存档「{0}」，正在重启…", "saves.copied": "已复制为「{0}」", "saves.switching": "正在切换到「{0}」…", "saves.deleted": "已删除「{0}」", "saves.renamed": "已重命名为「{0}」", "saves.exported": "已导出「{0}」的存档文件", "saves.imported": "已导入为全局存档「{0}」，正在切换…", "saves.importing": "正在导入存档…", "saves.importFail": "导入存档失败：", "saves.loadFail": "读取全局存档失败：", "saves.noFiles": "该全局存档里还没有游戏内存档", "saves.opFail": "操作失败：", "saves.noActive": "没有当前全局存档", "saves.importedName": "{0}", "source.label": "下载源", "source.direct": "默认（本站）", "source.hint": "如下载较慢，可切换下载源或使用网络代理"});
     Object.assign(I18N.en, {"btn.saves": "Saves", "saves.title": "Save management", "saves.lead": "Each “global save” holds the game’s own multiple saves; switching swaps the whole set and restarts the game", "saves.new": "New empty save", "saves.copy": "Duplicate current", "saves.export": "Export current", "saves.import": "Import save file", "saves.switch": "Switch", "saves.rename": "Rename", "saves.delete": "Delete", "saves.exportOne": "Export", "saves.activeTag": "Active", "saves.meta": "{0} in-game saves · {1}", "saves.namePrefix": "Save {0}", "saves.namePrompt": "Global save name", "saves.confirmDelete": "Delete global save “{0}”? All in-game saves inside it are deleted too", "saves.created": "Created global save “{0}”, restarting…", "saves.copied": "Duplicated as “{0}”", "saves.switching": "Switching to “{0}”…", "saves.deleted": "Deleted “{0}”", "saves.renamed": "Renamed to “{0}”", "saves.exported": "Exported the save file of “{0}”", "saves.imported": "Imported as global save “{0}”, switching…", "saves.importing": "Importing saves…", "saves.importFail": "Save import failed: ", "saves.loadFail": "Failed to read global saves: ", "saves.noFiles": "This global save has no in-game saves yet", "saves.opFail": "Operation failed: ", "saves.noActive": "No active global save", "saves.importedName": "{0}", "source.label": "Download source", "source.direct": "Default (this site)", "source.hint": "If the download is slow, switch the download source or use a network proxy"});
     Object.assign(I18N.ja, {"btn.saves": "セーブ管理", "saves.title": "セーブ管理", "saves.lead": "「グローバルセーブ」はゲーム内の複数のセーブをまとめたものです。切り替えるとセットごと入れ替えて再起動します", "saves.new": "新規（空）セーブ", "saves.copy": "現在のセーブを複製", "saves.export": "現在のセーブを書き出し", "saves.import": "セーブファイルを読み込み", "saves.switch": "切り替え", "saves.rename": "名前を変更", "saves.delete": "削除", "saves.exportOne": "書き出し", "saves.activeTag": "使用中", "saves.meta": "ゲーム内セーブ {0} 件 · {1}", "saves.namePrefix": "セーブ {0}", "saves.namePrompt": "グローバルセーブの名前", "saves.confirmDelete": "グローバルセーブ「{0}」を削除しますか？内部のセーブもすべて削除されます", "saves.created": "グローバルセーブ「{0}」を作成しました。再起動中…", "saves.copied": "「{0}」として複製しました", "saves.switching": "「{0}」に切り替え中…", "saves.deleted": "「{0}」を削除しました", "saves.renamed": "「{0}」に名前を変更しました", "saves.exported": "「{0}」のセーブを書き出しました", "saves.imported": "グローバルセーブ「{0}」として読み込みました。切り替え中…", "saves.importing": "セーブを読み込み中…", "saves.importFail": "セーブの読み込みに失敗：", "saves.loadFail": "グローバルセーブの読み込みに失敗：", "saves.noFiles": "このグローバルセーブにはまだセーブがありません", "saves.opFail": "操作に失敗：", "saves.noActive": "現在のグローバルセーブがありません", "saves.importedName": "{0}", "source.label": "ダウンロード元", "source.direct": "デフォルト（このサイト）", "source.hint": "ダウンロードが遅い場合は、ダウンロード元を切り替えるかプロキシを使ってください"});
+    Object.assign(I18N.zh, {"exp.name": "实验性功能", "exp.badge": "实验", "exp.multiSource": "多线路并发下载", "exp.multiSourceHint": "同时从本站 / CDN / GitHub Raw 等多个下载源并发拉取分片，失败自动换源重试；速度可能更快，但更容易出错", "msg.multiSourceLine": "线路 {0}", "err.partAllSources": "{0}：所有下载源都失败"});
+    Object.assign(I18N.en, {"exp.name": "Experimental", "exp.badge": "Beta", "exp.multiSource": "Multi-source parallel download", "exp.multiSourceHint": "Fetch shards from the site / CDNs / GitHub Raw in parallel and retry on another source on failure; may be faster, but more error-prone", "msg.multiSourceLine": "source {0}", "err.partAllSources": "{0}: all sources failed"});
+    Object.assign(I18N.ja, {"exp.name": "実験的機能", "exp.badge": "実験", "exp.multiSource": "マルチ回線並列ダウンロード", "exp.multiSourceHint": "このサイト / CDN / GitHub Raw など複数のダウンロード元から並列に取得し、失敗時は別の回線で再試行します。速くなる場合がありますが、エラーも増えます", "msg.multiSourceLine": "回線 {0}", "err.partAllSources": "{0}：すべての回線で失敗"});
+    Object.assign(I18N.zh, {"pack.status.partial": "未下载 · 已有 {0}/{1} 片（可继续下载）", "msg.resumeParts": "续传 {0} 片", "msg.resumeHint": "（已下载的分片已保存，再次点击可断点继续）"});
+    Object.assign(I18N.en, {"pack.status.partial": "Not downloaded · {0}/{1} parts cached (resumable)", "msg.resumeParts": "resuming {0} parts", "msg.resumeHint": " (downloaded parts are kept — click again to continue)"});
+    Object.assign(I18N.ja, {"pack.status.partial": "未ダウンロード · {0}/{1} パート保存済み（再開可能）", "msg.resumeParts": "{0} パートから再開", "msg.resumeHint": "（取得済みのパートは保存されています。もう一度押すと続きから再開します）"});
     function readShellLang() {
       try {
         const v = localStorage.getItem(LANG_KEY);
@@ -871,6 +887,91 @@
       if (readSelectedVariant() === id) {
         try { localStorage.removeItem(STORAGE_KEY); } catch (err) {}
         selectedVariant = null;
+      }
+    }
+
+    // ===== 分片断点续传缓存：已下完的分片（1 MiB/片）存这里，失败/关闭页面后下次继续 =====
+    const PARTS_DB = 'mahouescape_pack_parts';
+    const PARTS_STORE = 'parts';
+    function openPartsDb() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(PARTS_DB, 1);
+        request.onupgradeneeded = () => {
+          const db = request.result;
+          if (!db.objectStoreNames.contains(PARTS_STORE)) db.createObjectStore(PARTS_STORE, { keyPath: 'key' });
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+    async function listPartKeys() {
+      const db = await openPartsDb();
+      try {
+        return await new Promise((resolve, reject) => {
+          const req = db.transaction(PARTS_STORE, 'readonly').objectStore(PARTS_STORE).getAllKeys();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+      } finally { db.close(); }
+    }
+    async function getCachedPart(key) {
+      const db = await openPartsDb();
+      try {
+        return await new Promise((resolve, reject) => {
+          const req = db.transaction(PARTS_STORE, 'readonly').objectStore(PARTS_STORE).get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      } finally { db.close(); }
+    }
+    async function putCachedPart(key, blob) {
+      const db = await openPartsDb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(PARTS_STORE, 'readwrite');
+        tx.objectStore(PARTS_STORE).put({ key, blob, size: blob.size, storedAt: Date.now() });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error);
+      });
+      db.close();
+    }
+    async function deletePartKeys(keys) {
+      if (!keys.length) return;
+      const db = await openPartsDb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(PARTS_STORE, 'readwrite');
+        const store = tx.objectStore(PARTS_STORE);
+        for (const key of keys) store.delete(key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+    }
+    async function clearPackParts(packId, keepPrefix) {
+      try {
+        const keys = await listPartKeys();
+        const drop = keys.filter((key) => String(key).startsWith(packId + ':') && !(keepPrefix && String(key).startsWith(keepPrefix)));
+        await deletePartKeys(drop);
+      } catch (err) {}
+    }
+    async function countCachedParts(packId, version) {
+      try {
+        const prefix = `${packId}:${version}:`;
+        const keys = await listPartKeys();
+        return keys.filter((key) => String(key).startsWith(prefix)).length;
+      } catch (err) { return 0; }
+    }
+    async function refreshPartialStatus(id) {
+      const status = document.getElementById('status-' + id);
+      if (!status || packBusy) return;
+      if (status.textContent !== t('pack.status.none')) return;
+      let manifest = null;
+      try { manifest = await getPackManifest(); } catch (err) { return; }
+      const info = manifest.packs && manifest.packs[id];
+      if (!info || !Array.isArray(info.parts)) return;
+      const count = await countCachedParts(id, String(info.sha256 || ''));
+      if (count > 0 && status.textContent === t('pack.status.none')) {
+        status.textContent = t('pack.status.partial', count, info.parts.length);
       }
     }
 
@@ -1023,6 +1124,7 @@
         removeButton.disabled = packBusy;
         const sourceBox = document.getElementById('pack-source-box');
         if (sourceBox) sourceBox.hidden = !(!rec || !!update);
+        refreshPartialStatus(id);
       }
       const imported = cached.imported;
       const importedCard = packCards.imported;
@@ -1140,10 +1242,46 @@
     function getPackSource() {
       return packSources.find((src) => src.id === packSourceId) || packSources[0] || { id: 'direct', label: '', prefix: '' };
     }
-    function resolvePackUrl(rel) {
-      const src = getPackSource();
+    function resolveSourceUrl(src, rel) {
       if (!src || !src.prefix) return rel;
       return String(src.prefix).replace(/\/?$/, '/') + String(rel).replace(/^\/+/, '');
+    }
+    function resolvePackUrl(rel) {
+      return resolveSourceUrl(getPackSource(), rel);
+    }
+    function packSourceName(id) {
+      const src = packSources.find((s) => s.id === id);
+      if (!src) return id;
+      return src.id === 'direct' ? t('source.direct') : (src.label || src.id);
+    }
+    const MULTI_SOURCE_KEY = 'mahouescape_dl_multi_source';
+    let multiSourceEnabled = (() => { try { return localStorage.getItem(MULTI_SOURCE_KEY) === '1'; } catch (err) { return false; } })();
+    (function initMultiSourceToggle() {
+      const box = document.getElementById('dl-multi-source');
+      if (!box) return;
+      box.checked = multiSourceEnabled;
+      box.addEventListener('change', () => {
+        multiSourceEnabled = box.checked;
+        try { localStorage.setItem(MULTI_SOURCE_KEY, multiSourceEnabled ? '1' : '0'); } catch (err) {}
+      });
+    })();
+    async function downloadPartWithRetry(part, sourceIds) {
+      let lastErr = null;
+      for (const sid of sourceIds) {
+        const src = packSources.find((s) => s.id === sid) || null;
+        try {
+          const response = await fetch(resolveSourceUrl(src, part.file), { cache: 'no-store' });
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          const partBlob = await response.blob();
+          if (partBlob.size !== part.size) throw new Error(t('err.partSize', part.file));
+          const digest = await sha256Hex(await partBlob.arrayBuffer());
+          if (digest && digest !== part.sha256) throw new Error(t('err.partSha', part.file));
+          return { blob: partBlob, sourceId: sid };
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw new Error(t('err.partAllSources', part.file) + (lastErr ? ' — ' + lastErr.message : ''));
     }
     async function initPackSources() {
       const select = document.getElementById('pack-source');
@@ -1851,7 +1989,7 @@
         location.reload();
       } catch (err) {
         packBusy = false;
-        setPackMessage(t('msg.updateFail') + err.message);
+        setPackMessage(t('msg.updateFail') + err.message + t('msg.resumeHint'));
         refreshPackModal();
       }
     }
@@ -1864,33 +2002,67 @@
       if (!info || !Array.isArray(info.parts) || !info.parts.length) {
         throw new Error(t('err.manifestInvalid'));
       }
+      const versionKey = String(info.sha256 || '');
+      const total = info.parts.length;
+      try { await clearPackParts(id, `${id}:${versionKey}:`); } catch (err) {}
+      let resumed = 0;
+      try { resumed = Math.min(total, await countCachedParts(id, versionKey)); } catch (err) {}
       setPackMessage('');
-      showPackProgress(0, info.size, t('msg.downloadingPack', packLabel(id)));
-      const partBlobs = new Array(info.parts.length);
+      showPackProgress(0, info.size, t('msg.downloadingPack', packLabel(id)) + (resumed > 0 ? ' · ' + t('msg.resumeParts', resumed) : ''));
+      const partBlobs = new Array(total);
+      const useMulti = multiSourceEnabled && packSources.length > 1;
+      const sourceIds = (packSources.length ? packSources : [{ id: 'direct', prefix: '' }]).map((src) => src.id);
+      const sourceHits = {};
       let cursor = 0;
       let completed = 0;
       let loaded = 0;
       async function worker() {
         while (true) {
           const index = cursor++;
-          if (index >= info.parts.length) return;
+          if (index >= total) return;
           const part = info.parts[index];
-          const response = await fetch(resolvePackUrl(part.file), { cache: 'no-store' });
-          if (!response.ok) throw new Error(`${part.file}：HTTP ${response.status}`);
-          const partBlob = await response.blob();
-          if (partBlob.size !== part.size) throw new Error(t('err.partSize', part.file));
-          const digest = await sha256Hex(await partBlob.arrayBuffer());
-          if (digest && digest !== part.sha256) throw new Error(t('err.partSha', part.file));
+          const cacheKey = `${id}:${versionKey}:${index}`;
+          let partBlob = null;
+          let partSourceId = null;
+          try {
+            const hit = await getCachedPart(cacheKey);
+            if (hit && hit.blob && hit.blob.size === part.size) partBlob = hit.blob;
+          } catch (err) {}
+          if (!partBlob) {
+            let order;
+            if (useMulti) {
+              const start = index % sourceIds.length;
+              order = sourceIds.slice(start).concat(sourceIds.slice(0, start));
+            } else {
+              order = [getPackSource().id];
+            }
+            const got = await downloadPartWithRetry(part, order);
+            partSourceId = got.sourceId;
+            if (useMulti) sourceHits[got.sourceId] = (sourceHits[got.sourceId] || 0) + 1;
+            partBlob = got.blob;
+            try { await putCachedPart(cacheKey, partBlob); } catch (err) {}
+          }
           partBlobs[index] = partBlob;
           loaded += partBlob.size;
           completed += 1;
-          showPackProgress(loaded, info.size, t('msg.downloadingPackN', packLabel(id), completed, info.parts.length, formatMiB(loaded), formatMiB(info.size)));
+          let line = t('msg.downloadingPackN', packLabel(id), completed, total, formatMiB(loaded), formatMiB(info.size));
+          if (resumed > 0) line += ' · ' + t('msg.resumeParts', resumed);
+          if (useMulti && partSourceId) line += ' · ' + t('msg.multiSourceLine', packSourceName(partSourceId)) + ' (' + (sourceHits[partSourceId] || 1) + ')';
+          showPackProgress(loaded, info.size, line);
         }
       }
-      await Promise.all(Array.from({ length: Math.min(3, info.parts.length) }, () => worker()));
+      const workers = useMulti ? Math.min(6, total) : Math.min(3, total);
+      await Promise.all(Array.from({ length: workers }, () => worker()));
+      if (useMulti) {
+        const summary = Object.keys(sourceHits).map((sid) => `${packSourceName(sid)} ×${sourceHits[sid]}`).join(' · ');
+        if (summary) {
+          showPackProgress(info.size, info.size, t('msg.downloadingPackN', packLabel(id), total, total, formatMiB(info.size), formatMiB(info.size)) + ' · ' + summary);
+        }
+      }
       const blob = new Blob(partBlobs, { type: 'application/octet-stream' });
       if (blob.size !== info.size) throw new Error(t('err.mergedSize'));
       await putPack({ id, blob, fileName: meta.file, size: blob.size, imported: false, storedAt: Date.now(), version: info.sha256 });
+      try { await clearPackParts(id, null); } catch (err) {}
       if (select) {
         selectedVariant = id;
         try { localStorage.setItem(STORAGE_KEY, id); } catch (err) {}
@@ -1921,7 +2093,7 @@
         location.reload();
       } catch (err) {
         packBusy = false;
-        setPackMessage(t('msg.downloadFail') + err.message);
+        setPackMessage(t('msg.downloadFail') + err.message + t('msg.resumeHint'));
         refreshPackModal();
       }
     }
