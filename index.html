@@ -1144,6 +1144,8 @@
         removeButton.disabled = packBusy;
         const sourceBox = document.getElementById('pack-source-box');
         if (sourceBox) sourceBox.hidden = !(!rec || !!update);
+        const expBox = document.getElementById('shell-experiments');
+        if (expBox) expBox.hidden = !(!rec || !!update);
         refreshPartialStatus(id);
       }
       const imported = cached.imported;
