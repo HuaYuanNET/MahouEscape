@@ -1044,6 +1044,19 @@
             });
           }
         } catch (err) {}
+        // 没有缓存：按分片下载（1 MiB 一片；下载源 / 多线路 / 断点续传 / 校验 与资源包一致）再拼成 Response
+        try {
+          const buffer = await downloadEngineShards(false);
+          return new Response(buffer, {
+            status: 200,
+            headers: {
+              'Content-Type': 'application/wasm',
+              'Content-Length': String(buffer.byteLength),
+            },
+          });
+        } catch (err) {
+          console.warn('[engine] shard download failed, fallback to direct fetch:', err);
+        }
         const response = await originalFetch(input, init);
         if (response && response.ok) {
           try {
@@ -1061,35 +1074,42 @@
       };
     }
 
-    async function fetchEngineWasmNetwork(withProgress = false) {
-      const fetcher = window.__mahoEngineFetch || window.fetch.bind(window);
-      if (withProgress) showPackProgress(0, ENGINE_WASM_SIZE, t('prog.engine.downloading'));
-      const response = await fetcher(ENGINE_WASM_URL, { cache: 'no-store' });
-      if (!response.ok) throw new Error(`index.wasm HTTP ${response.status}`);
-      let buffer;
-      if (withProgress && response.body && response.body.getReader) {
-        const reader = response.body.getReader();
-        const chunks = [];
-        let received = 0;
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          chunks.push(value);
-          received += value.length;
-          showPackProgress(received, ENGINE_WASM_SIZE, t('prog.engine.downloadingN', formatMiB(received), formatMiB(ENGINE_WASM_SIZE)));
+    async function downloadEngineShards(withProgress = false) {
+      const manifest = await getPackManifest();
+      const info = manifest && manifest.engine;
+      if (!info || !Array.isArray(info.parts) || !info.parts.length) {
+        throw new Error(t('err.manifestInvalid'));
+      }
+      const totalSize = info.size || ENGINE_WASM_SIZE;
+      if (withProgress) showPackProgress(0, totalSize, t('prog.engine.downloading'));
+      const blob = await downloadPartsResumable('engine', String(info.sha256 || ''), info.parts, totalSize, (st) => {
+        if (!withProgress) return;
+        if (st.started) {
+          showPackProgress(0, totalSize, t('prog.engine.downloading') + (st.resumed > 0 ? ' · ' + t('msg.resumeParts', st.resumed) : ''));
+          return;
         }
-        buffer = await new Blob(chunks).arrayBuffer();
-      } else {
-        buffer = await response.arrayBuffer();
-      }
-      if (buffer.byteLength !== ENGINE_WASM_SIZE) {
-        throw new Error(t('err.wasmSizeMismatch', buffer.byteLength));
-      }
+        if (st.done) {
+          let line = t('prog.engine.done');
+          const summary = Object.keys(st.sourceHits).map((sid) => `${packSourceName(sid)} ×${st.sourceHits[sid]}`).join(' · ');
+          if (st.multi && summary) line += ' · ' + summary;
+          showPackProgress(totalSize, totalSize, line);
+          return;
+        }
+        let line = t('prog.engine.downloadingN', formatMiB(st.loaded), formatMiB(totalSize));
+        if (st.resumed > 0) line += ' · ' + t('msg.resumeParts', st.resumed);
+        if (st.multi && st.sourceId) line += ' · ' + t('msg.multiSourceLine', packSourceName(st.sourceId)) + ' (' + (st.sourceHits[st.sourceId] || 1) + ')';
+        showPackProgress(st.loaded, totalSize, line);
+      });
+      if (blob.size !== ENGINE_WASM_SIZE) throw new Error(t('err.wasmSizeMismatch', blob.size));
+      const buffer = await blob.arrayBuffer();
       await putEngineFile(ENGINE_WASM_CACHE_KEY, buffer, 'application/wasm');
-      if (withProgress) {
-        showPackProgress(ENGINE_WASM_SIZE, ENGINE_WASM_SIZE, t('prog.engine.done'));
-      }
+      try { await clearPackParts('engine', null); } catch (err) {}
+      if (withProgress) showPackProgress(totalSize, totalSize, t('prog.engine.done'));
       return buffer;
+    }
+
+    async function fetchEngineWasmNetwork(withProgress = false) {
+      return downloadEngineShards(withProgress);
     }
 
     async function refreshPackModal() {
@@ -1186,7 +1206,7 @@
         await fetchEngineWasmNetwork(true);
         setPackMessage(t('msg.engine.done'), true);
       } catch (err) {
-        setPackMessage(t('msg.engine.downloadFail') + err.message);
+        setPackMessage(t('msg.engine.downloadFail') + err.message + t('msg.resumeHint'));
       }
       packBusy = false;
       await refreshPackModal();
@@ -1994,21 +2014,12 @@
       }
     }
 
-    async function downloadAndStorePack(id, select = true) {
-      const meta = PACKS[id];
-      if (!meta) throw new Error(t('err.packNotFound'));
-      const manifest = await getPackManifest();
-      const info = manifest.packs && manifest.packs[id];
-      if (!info || !Array.isArray(info.parts) || !info.parts.length) {
-        throw new Error(t('err.manifestInvalid'));
-      }
-      const versionKey = String(info.sha256 || '');
-      const total = info.parts.length;
-      try { await clearPackParts(id, `${id}:${versionKey}:`); } catch (err) {}
+    // 通用：按分片下载（1 MiB/片，1 个 db 缓存断点续传，多线路并发可选），校验通过的分片立刻落盘
+    async function downloadPartsResumable(packId, version, parts, totalSize, onProgress) {
+      const total = parts.length;
+      try { await clearPackParts(packId, `${packId}:${version}:`); } catch (err) {}
       let resumed = 0;
-      try { resumed = Math.min(total, await countCachedParts(id, versionKey)); } catch (err) {}
-      setPackMessage('');
-      showPackProgress(0, info.size, t('msg.downloadingPack', packLabel(id)) + (resumed > 0 ? ' · ' + t('msg.resumeParts', resumed) : ''));
+      try { resumed = Math.min(total, await countCachedParts(packId, version)); } catch (err) {}
       const partBlobs = new Array(total);
       const useMulti = multiSourceEnabled && packSources.length > 1;
       const sourceIds = (packSources.length ? packSources : [{ id: 'direct', prefix: '' }]).map((src) => src.id);
@@ -2016,14 +2027,23 @@
       let cursor = 0;
       let completed = 0;
       let loaded = 0;
+      const report = (extra) => {
+        if (!onProgress) return;
+        const st = { resumed, completed, total, loaded, totalSize, multi: useMulti, sourceHits, sourceId: null, started: false, done: false };
+        if (extra === 'start') st.started = true;
+        else if (extra === 'done') st.done = true;
+        else st.sourceId = extra;
+        onProgress(st);
+      };
+      report('start');
       async function worker() {
         while (true) {
           const index = cursor++;
           if (index >= total) return;
-          const part = info.parts[index];
-          const cacheKey = `${id}:${versionKey}:${index}`;
+          const part = parts[index];
+          const cacheKey = `${packId}:${version}:${index}`;
           let partBlob = null;
-          let partSourceId = null;
+          let sourceId = null;
           try {
             const hit = await getCachedPart(cacheKey);
             if (hit && hit.blob && hit.blob.size === part.size) partBlob = hit.blob;
@@ -2037,7 +2057,7 @@
               order = [getPackSource().id];
             }
             const got = await downloadPartWithRetry(part, order);
-            partSourceId = got.sourceId;
+            sourceId = got.sourceId;
             if (useMulti) sourceHits[got.sourceId] = (sourceHits[got.sourceId] || 0) + 1;
             partBlob = got.blob;
             try { await putCachedPart(cacheKey, partBlob); } catch (err) {}
@@ -2045,22 +2065,44 @@
           partBlobs[index] = partBlob;
           loaded += partBlob.size;
           completed += 1;
-          let line = t('msg.downloadingPackN', packLabel(id), completed, total, formatMiB(loaded), formatMiB(info.size));
-          if (resumed > 0) line += ' · ' + t('msg.resumeParts', resumed);
-          if (useMulti && partSourceId) line += ' · ' + t('msg.multiSourceLine', packSourceName(partSourceId)) + ' (' + (sourceHits[partSourceId] || 1) + ')';
-          showPackProgress(loaded, info.size, line);
+          report(sourceId);
         }
       }
       const workers = useMulti ? Math.min(6, total) : Math.min(3, total);
       await Promise.all(Array.from({ length: workers }, () => worker()));
-      if (useMulti) {
-        const summary = Object.keys(sourceHits).map((sid) => `${packSourceName(sid)} ×${sourceHits[sid]}`).join(' · ');
-        if (summary) {
-          showPackProgress(info.size, info.size, t('msg.downloadingPackN', packLabel(id), total, total, formatMiB(info.size), formatMiB(info.size)) + ' · ' + summary);
-        }
+      report('done');
+      return new Blob(partBlobs, { type: 'application/octet-stream' });
+    }
+
+    async function downloadAndStorePack(id, select = true) {
+      const meta = PACKS[id];
+      if (!meta) throw new Error(t('err.packNotFound'));
+      const manifest = await getPackManifest();
+      const info = manifest.packs && manifest.packs[id];
+      if (!info || !Array.isArray(info.parts) || !info.parts.length) {
+        throw new Error(t('err.manifestInvalid'));
       }
-      const blob = new Blob(partBlobs, { type: 'application/octet-stream' });
-      if (blob.size !== info.size) throw new Error(t('err.mergedSize'));
+      setPackMessage('');
+      const size = info.size;
+      showPackProgress(0, size, t('msg.downloadingPack', packLabel(id)));
+      const blob = await downloadPartsResumable(id, String(info.sha256 || ''), info.parts, size, (st) => {
+        if (st.started) {
+          showPackProgress(0, size, t('msg.downloadingPack', packLabel(id)) + (st.resumed > 0 ? ' · ' + t('msg.resumeParts', st.resumed) : ''));
+          return;
+        }
+        if (st.done) {
+          let line = t('msg.downloadingPackN', packLabel(id), st.total, st.total, formatMiB(st.totalSize), formatMiB(st.totalSize));
+          const summary = Object.keys(st.sourceHits).map((sid) => `${packSourceName(sid)} ×${st.sourceHits[sid]}`).join(' · ');
+          if (st.multi && summary) line += ' · ' + summary;
+          showPackProgress(st.totalSize, st.totalSize, line);
+          return;
+        }
+        let line = t('msg.downloadingPackN', packLabel(id), st.completed, st.total, formatMiB(st.loaded), formatMiB(st.totalSize));
+        if (st.resumed > 0) line += ' · ' + t('msg.resumeParts', st.resumed);
+        if (st.multi && st.sourceId) line += ' · ' + t('msg.multiSourceLine', packSourceName(st.sourceId)) + ' (' + (st.sourceHits[st.sourceId] || 1) + ')';
+        showPackProgress(st.loaded, st.totalSize, line);
+      });
+      if (blob.size !== size) throw new Error(t('err.mergedSize'));
       await putPack({ id, blob, fileName: meta.file, size: blob.size, imported: false, storedAt: Date.now(), version: info.sha256 });
       try { await clearPackParts(id, null); } catch (err) {}
       if (select) {
