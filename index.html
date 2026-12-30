@@ -374,6 +374,36 @@
 
   <script src="engine/index.js"></script>
   <script>
+    // 音频解锁：浏览器自动播放策略可能让 AudioContext 停在 suspended（尤其切过标签页 / 从壳的设置点进游戏）。
+    // 记录创建过的 AudioContext，任何真实点击 / 触摸 / 按键（含壳的弹窗上的）都尝试 resume。
+    (function installAudioUnlock() {
+      const Orig = window.AudioContext || window.webkitAudioContext;
+      if (!Orig) return;
+      const contexts = [];
+      function PatchedAudioContext(...args) {
+        const ctx = new Orig(...args);
+        contexts.push(ctx);
+        return ctx;
+      }
+      PatchedAudioContext.prototype = Orig.prototype;
+      window.AudioContext = PatchedAudioContext;
+      if (window.webkitAudioContext) window.webkitAudioContext = PatchedAudioContext;
+      const unlock = () => {
+        for (const ctx of contexts) {
+          if (ctx && ctx.state !== 'running') {
+            try { ctx.resume(); } catch (err) {}
+          }
+        }
+      };
+      for (const type of ['pointerdown', 'mousedown', 'touchend', 'keydown', 'click']) {
+        window.addEventListener(type, unlock, true);
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) unlock();
+      });
+      window.__mahoAudioUnlock = unlock;
+    })();
+
     const STORAGE_KEY = 'mahouescape_asset_variant';
     const PACK_DB = 'mahouescape_packs';
     const PACK_STORE = 'packs';
